@@ -1,5 +1,5 @@
 // What: This file implements the Card module in frontend/src/components/ui/Card.tsx.
-// How: Provides a clean dark slate container with a hairline border.
+// How: Provides a clean white surface card with crisp slate borders.
 // Input: Child React nodes and optional className.
 // Output: Styled section container.
 
@@ -12,7 +12,7 @@ interface CardProps {
 
 export const Card = ({ children, className = '' }: CardProps) => (
   <section
-    className={`rounded-2xl border border-brand-border bg-brand-card p-6 shadow-sm ${className}`}
+    className={`rounded-2xl border border-slate-200 bg-white p-6 shadow-xs ${className}`}
   >
     {children}
   </section>

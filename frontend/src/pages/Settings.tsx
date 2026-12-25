@@ -81,25 +81,24 @@ export const Settings = () => {
   return (
     <div className="space-y-6 animate-fade-in">
       <header className="space-y-1.5">
-        <p className="text-xs font-semibold uppercase tracking-wider text-brand-bright">
+        <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
           System Control &amp; Preferences
         </p>
-        <h1 className="text-2xl sm:text-3xl font-display font-bold text-brand-text">Settings</h1>
-        <p className="text-sm text-brand-subtle">
+        <h1 className="text-2xl sm:text-3xl font-display font-bold text-slate-900">Settings</h1>
+        <p className="text-sm text-slate-600">
           Configure detection defaults, diagnostics, and local audit data.
         </p>
       </header>
 
       <div className="grid gap-5 xl:grid-cols-2">
-        {/* General Settings */}
-        <div className="rounded-2xl border border-brand-border bg-brand-card p-6 space-y-5">
-          <div className="flex items-center gap-3 border-b border-brand-border pb-4">
-            <div className="p-2 rounded-xl bg-brand-surface border border-brand-border text-brand-bright">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5 shadow-xs">
+          <div className="flex items-center gap-3 border-b border-slate-200 pb-4">
+            <div className="p-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-600">
               <Monitor className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-display font-semibold text-brand-text">Interface &amp; Locale</h2>
-              <p className="text-xs text-brand-muted">General workspace preferences</p>
+              <h2 className="text-base font-display font-semibold text-slate-900">Interface &amp; Locale</h2>
+              <p className="text-xs text-slate-500">General workspace preferences</p>
             </div>
           </div>
 
@@ -110,22 +109,22 @@ export const Settings = () => {
               onChange={(event) => setSettings((prev) => ({ ...prev, appName: event.target.value }))}
             />
             <label className="space-y-1.5 block">
-              <span className="text-sm text-brand-subtle">Appearance</span>
+              <span className="text-sm font-medium text-slate-700 block">Appearance</span>
               <select
-                className="w-full rounded-xl border border-brand-border bg-brand-card2/70 px-3.5 py-2.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30"
                 value={settings.theme}
                 onChange={(event) =>
                   setSettings((prev) => ({ ...prev, theme: event.target.value as SettingsState['theme'] }))
                 }
               >
-                <option value="dark">Forensic Slate Dark</option>
+                <option value="dark">Clean Daylight Studio (Default)</option>
                 <option value="system">System Default</option>
               </select>
             </label>
             <label className="space-y-1.5 block">
-              <span className="text-sm text-brand-subtle">Language</span>
+              <span className="text-sm font-medium text-slate-700 block">Language</span>
               <select
-                className="w-full rounded-xl border border-brand-border bg-brand-card2/70 px-3.5 py-2.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30"
                 value={settings.language}
                 onChange={(event) =>
                   setSettings((prev) => ({ ...prev, language: event.target.value as SettingsState['language'] }))
@@ -139,23 +138,22 @@ export const Settings = () => {
           </div>
         </div>
 
-        {/* Detection Settings */}
-        <div className="rounded-2xl border border-brand-border bg-brand-card p-6 space-y-5">
-          <div className="flex items-center gap-3 border-b border-brand-border pb-4">
-            <div className="p-2 rounded-xl bg-brand-surface border border-brand-border text-brand-bright">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5 shadow-xs">
+          <div className="flex items-center gap-3 border-b border-slate-200 pb-4">
+            <div className="p-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-600">
               <Sliders className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-display font-semibold text-brand-text">Detection Pipeline</h2>
-              <p className="text-xs text-brand-muted">Default modality and sensitivity parameters</p>
+              <h2 className="text-base font-display font-semibold text-slate-900">Detection Pipeline</h2>
+              <p className="text-xs text-slate-500">Default modality and sensitivity parameters</p>
             </div>
           </div>
 
           <div className="space-y-4">
             <label className="space-y-1.5 block">
-              <span className="text-sm text-brand-subtle">Default Analyzer Tab</span>
+              <span className="text-sm font-medium text-slate-700 block">Default Analyzer Tab</span>
               <select
-                className="w-full rounded-xl border border-brand-border bg-brand-card2/70 px-3.5 py-2.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30"
                 value={settings.defaultDetectionType}
                 onChange={(event) =>
                   setSettings((prev) => ({
@@ -186,15 +184,14 @@ export const Settings = () => {
           </div>
         </div>
 
-        {/* Audit Alerts */}
-        <div className="rounded-2xl border border-brand-border bg-brand-card p-6 space-y-5">
-          <div className="flex items-center gap-3 border-b border-brand-border pb-4">
-            <div className="p-2 rounded-xl bg-brand-surface border border-brand-border text-brand-bright">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5 shadow-xs">
+          <div className="flex items-center gap-3 border-b border-slate-200 pb-4">
+            <div className="p-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-600">
               <Bell className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-display font-semibold text-brand-text">Notifications</h2>
-              <p className="text-xs text-brand-muted">Scan completion and reporting alerts</p>
+              <h2 className="text-base font-display font-semibold text-slate-900">Notifications</h2>
+              <p className="text-xs text-slate-500">Scan completion and reporting alerts</p>
             </div>
           </div>
 
@@ -212,17 +209,16 @@ export const Settings = () => {
           </div>
         </div>
 
-        {/* Service Diagnostics & Archive */}
-        <div className="rounded-2xl border border-brand-border bg-brand-card p-6 space-y-5">
-          <div className="flex items-center gap-3 border-b border-brand-border pb-4">
-            <div className="p-2 rounded-xl bg-brand-surface border border-brand-border text-brand-bright">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5 shadow-xs">
+          <div className="flex items-center gap-3 border-b border-slate-200 pb-4">
+            <div className="p-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-600">
               <Shield className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-display font-semibold text-brand-text">
+              <h2 className="text-base font-display font-semibold text-slate-900">
                 Service Diagnostics &amp; Data
               </h2>
-              <p className="text-xs text-brand-muted">Verify inference backend and manage session storage</p>
+              <p className="text-xs text-slate-500">Verify inference backend and manage session storage</p>
             </div>
           </div>
 
@@ -239,7 +235,7 @@ export const Settings = () => {
             </Button>
 
             {healthText ? (
-              <p className="rounded-xl border border-brand-border bg-brand-surface px-3.5 py-2.5 text-xs font-mono text-brand-subtle">
+              <p className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-mono text-slate-700">
                 {healthText}
               </p>
             ) : null}

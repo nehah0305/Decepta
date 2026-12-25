@@ -6,6 +6,7 @@
 import type { ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation, Outlet } from 'react-router-dom'
 import { ToastViewport } from './components/ui/Toast'
+import { ErrorBoundary } from './components/ui/ErrorBoundary'
 import { useAuth } from './hooks/useAuth'
 import { AuthLayout } from './layouts/AuthLayout'
 import { DashboardLayout } from './layouts/DashboardLayout'
@@ -73,7 +74,7 @@ const PublicOnlyRoute = ({ children }: { children: ReactNode }) => {
  */
 function App() {
   return (
-    <>
+    <ErrorBoundary>
       <Routes>
         <Route path="/" element={<Landing />} />
 
@@ -111,7 +112,7 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <ToastViewport />
-    </>
+    </ErrorBoundary>
   )
 }
 

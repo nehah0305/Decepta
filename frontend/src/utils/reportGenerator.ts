@@ -26,20 +26,21 @@ export const generateReportHTML = (analysis: DetectionRecord): string => {
     timeZoneName: 'short',
   })
 
-  const reasons = analysis.reasons?.length
-    ? analysis.reasons
-    : [
-        {
-          category: isAudio ? 'Acoustic Cepstral Discontinuity' : 'Facial Boundary & Edge Blending',
-          location: isAudio ? 'Mel-Frequency Sub-bands (MFCCs)' : 'Jawline & Outer Facial Margin',
-          description: isAudio
-            ? 'High cepstral velocity deviations characteristic of neural vocoders.'
-            : 'Discontinuities and soft blending along the face swap boundary.',
-          severity: 'High' as const,
-        },
-      ]
+  const reasons =
+    Array.isArray(analysis.reasons) && analysis.reasons.length
+      ? analysis.reasons
+      : [
+          {
+            category: isAudio ? 'Acoustic Cepstral Discontinuity' : 'Facial Boundary & Edge Blending',
+            location: isAudio ? 'Mel-Frequency Sub-bands (MFCCs)' : 'Jawline & Outer Facial Margin',
+            description: isAudio
+              ? 'High cepstral velocity deviations characteristic of neural vocoders.'
+              : 'Discontinuities and soft blending along the face swap boundary.',
+            severity: 'High' as const,
+          },
+        ]
 
-  const shapItems = analysis.acousticShap || []
+  const shapItems = Array.isArray(analysis.acousticShap) ? analysis.acousticShap : []
   const raw = analysis.raw || {}
   const formatPercent = (value?: number | null) =>
     typeof value === 'number' ? `${(value * 100).toFixed(1)}%` : 'Not available'

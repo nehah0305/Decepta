@@ -1,9 +1,9 @@
 // What: This file implements the AblationTable module in frontend/src/components/analysis/AblationTable.tsx.
-// How: Displays benchmark validation ROC-AUC comparisons across visual, acoustic, and fusion models.
+// How: Displays benchmark validation ROC-AUC comparisons on a crisp light clinical table.
 // Input: Static validated benchmark dataset metrics.
-// Output: Clean editorial benchmark table without heavy visual clutter.
+// Output: Editorial benchmark table.
 
-import { Award, Layers, ShieldCheck, Volume2, Video } from 'lucide-react'
+import { Award, Layers, ShieldCheck, Video, Volume2 } from 'lucide-react'
 
 export const AblationTable = () => {
   const ablationData = [
@@ -70,35 +70,35 @@ export const AblationTable = () => {
   ]
 
   return (
-    <div className="rounded-2xl border border-brand-border bg-brand-card p-6 space-y-5">
+    <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5 shadow-xs">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <p className="text-[11px] font-semibold text-brand-muted uppercase tracking-wider mb-1">
+          <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
             Experimental Benchmark Matrix
           </p>
-          <h3 className="text-lg font-display font-bold text-brand-text">
+          <h3 className="text-lg font-display font-bold text-slate-900">
             Multi-Branch Forensic Ablation Study
           </h3>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-surface border border-brand-border text-brand-subtle text-xs font-medium">
-            <Video className="h-3.5 w-3.5 text-brand-bright" />
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium">
+            <Video className="h-3.5 w-3.5 text-indigo-600" />
             <span>Visual: 95.03%</span>
           </div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-surface border border-brand-border text-brand-subtle text-xs font-medium">
-            <Volume2 className="h-3.5 w-3.5 text-brand-bright" />
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium">
+            <Volume2 className="h-3.5 w-3.5 text-indigo-600" />
             <span>Audio: 97.23%</span>
           </div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-surface border border-brand-border text-brand-subtle text-xs font-medium">
-            <Award className="h-3.5 w-3.5 text-brand-bright" />
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium">
+            <Award className="h-3.5 w-3.5 text-indigo-600" />
             <span>Fusion: 99.32%</span>
           </div>
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-brand-border bg-brand-surface/70">
+      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-brand-border bg-brand-surface text-[11px] uppercase tracking-wider text-brand-muted">
+          <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
             <tr>
               <th className="py-3 px-4 font-semibold">Model Architecture</th>
               <th className="py-3 px-3 font-semibold text-center">Modality</th>
@@ -106,31 +106,31 @@ export const AblationTable = () => {
               <th className="py-3 px-4 font-semibold">Findings &amp; Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-brand-border text-brand-text">
+          <tbody className="divide-y divide-slate-200 text-slate-900">
             {ablationData.map((row, idx) => (
               <tr
                 key={idx}
                 className={
                   row.highlight
-                    ? 'bg-teal-500/[0.06] font-medium'
-                    : 'hover:bg-white/[0.02] transition-colors'
+                    ? 'bg-indigo-50/50 font-medium'
+                    : 'hover:bg-slate-50/80 transition-colors'
                 }
               >
-                <td className="py-3 px-4 text-xs sm:text-sm text-brand-text">{row.model}</td>
-                <td className="py-3 px-3 text-center text-xs font-mono text-brand-subtle">
+                <td className="py-3 px-4 text-xs sm:text-sm text-slate-900">{row.model}</td>
+                <td className="py-3 px-3 text-center text-xs font-mono text-slate-600">
                   {row.modality}
                 </td>
                 <td
                   className={`py-3 px-4 text-center font-mono font-semibold text-sm ${
-                    row.highlight ? 'text-brand-bright' : 'text-brand-text'
+                    row.highlight ? 'text-indigo-700' : 'text-slate-800'
                   }`}
                 >
                   {row.roc}
                 </td>
-                <td className="py-3 px-4 text-xs text-brand-subtle">
+                <td className="py-3 px-4 text-xs text-slate-600">
                   <div className="flex items-center gap-2 flex-wrap">
                     {row.badge && (
-                      <span className="px-2 py-0.5 rounded-full bg-teal-500/15 border border-teal-500/25 text-brand-bright text-[10px] font-semibold shrink-0">
+                      <span className="px-2 py-0.5 rounded-full bg-indigo-100 border border-indigo-200 text-indigo-700 text-[10px] font-semibold shrink-0">
                         {row.badge}
                       </span>
                     )}
@@ -144,23 +144,23 @@ export const AblationTable = () => {
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
-        <div className="rounded-xl bg-brand-surface/70 p-4 border border-brand-border space-y-1.5">
-          <div className="flex items-center gap-2 text-brand-text text-xs font-semibold uppercase tracking-wider">
-            <Layers className="h-3.5 w-3.5 text-brand-bright" />
+        <div className="rounded-xl bg-slate-50 p-4 border border-slate-200 space-y-1.5">
+          <div className="flex items-center gap-2 text-slate-900 text-xs font-semibold uppercase tracking-wider">
+            <Layers className="h-3.5 w-3.5 text-indigo-600" />
             <span>Multi-Domain Architecture</span>
           </div>
-          <p className="text-xs leading-relaxed text-brand-subtle">
+          <p className="text-xs leading-relaxed text-slate-600">
             Pairs a fine-tuned ResNet-50 spatial visual backbone (95.03% ROC-AUC on DFD) with a 68-descriptor Acoustic Transformer (97.23% ROC-AUC on LAV-DF) for cross-modal verification.
           </p>
         </div>
 
-        <div className="rounded-xl bg-brand-surface/70 p-4 border border-brand-border space-y-1.5">
-          <div className="flex items-center gap-2 text-brand-text text-xs font-semibold uppercase tracking-wider">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+        <div className="rounded-xl bg-slate-50 p-4 border border-slate-200 space-y-1.5">
+          <div className="flex items-center gap-2 text-slate-900 text-xs font-semibold uppercase tracking-wider">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
             <span>Explainable Attribution</span>
           </div>
-          <p className="text-xs leading-relaxed text-brand-subtle">
-            Integrates <code className="text-brand-text font-mono">audio/audio-deepfake-detect</code> (286,410 parameters) with KernelSHAP per-feature attribution and frame-level visual quantile scoring.
+          <p className="text-xs leading-relaxed text-slate-600">
+            Integrates <code className="font-mono text-slate-800">audio/audio-deepfake-detect</code> (286,410 parameters) with KernelSHAP per-feature attribution and frame-level visual quantile scoring.
           </p>
         </div>
       </div>

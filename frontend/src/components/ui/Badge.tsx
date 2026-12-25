@@ -1,5 +1,5 @@
 // What: This file implements the Badge module in frontend/src/components/ui/Badge.tsx.
-// How: Renders calm, accessible semantic status pills.
+// How: Renders high-contrast semantic status pills on light surfaces.
 // Input: label string and semantic tone.
 // Output: Styled inline badge span.
 
@@ -9,10 +9,10 @@ interface BadgeProps {
 }
 
 const tones = {
-  success: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25',
-  warning: 'bg-amber-500/10 text-amber-300 border-amber-500/25',
-  error: 'bg-rose-500/10 text-rose-300 border-rose-500/25',
-  neutral: 'bg-white/[0.04] text-brand-subtle border-brand-border',
+  success: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  warning: 'bg-amber-50 text-amber-700 border-amber-200',
+  error: 'bg-rose-50 text-rose-700 border-rose-200',
+  neutral: 'bg-slate-100 text-slate-700 border-slate-200',
 }
 
 export const Badge = ({ label, tone = 'neutral' }: BadgeProps) => (

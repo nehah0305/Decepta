@@ -1,5 +1,5 @@
 // What: This file implements the Button module in frontend/src/components/ui/Button.tsx.
-// How: Provides restrained, high-contrast button variants with crisp hover/focus states.
+// How: Provides crisp, accessible button variants for light clinical surfaces.
 // Input: ButtonHTMLAttributes, variant, fullWidth, and optional leftIcon.
 // Output: Styled HTML button element.
 
@@ -15,13 +15,13 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants: Record<Variant, string> = {
   primary:
-    'bg-teal-600 text-white hover:bg-teal-500 border border-teal-500/40 shadow-sm',
+    'bg-indigo-600 text-white hover:bg-indigo-700 border border-indigo-600 shadow-xs',
   secondary:
-    'bg-brand-card2 text-brand-text border border-brand-border hover:bg-white/[0.07] hover:border-white/15',
+    'bg-white text-slate-800 border border-slate-200 hover:bg-slate-50 hover:border-slate-300 shadow-xs',
   ghost:
-    'bg-transparent text-brand-subtle hover:bg-white/[0.05] hover:text-brand-text',
+    'bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900',
   danger:
-    'bg-rose-500/15 text-rose-300 border border-rose-500/25 hover:bg-rose-500/25',
+    'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100',
 }
 
 export const Button = ({
@@ -33,7 +33,7 @@ export const Button = ({
   ...props
 }: ButtonProps) => (
   <button
-    className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright/60 disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
+    className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
     {...props}
   >
     {leftIcon}

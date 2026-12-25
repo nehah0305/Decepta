@@ -1,5 +1,5 @@
 // What: This file implements the AnalysisCard module in frontend/src/components/analysis/AnalysisCard.tsx.
-// How: Displays detailed verdict summary, telemetry, timeline, waveform, and benchmark ablation comparison.
+// How: Safely displays detailed verdict summary, telemetry, timeline, waveform, and ablation matrix.
 // Input: DetectionRecord analysis object.
 // Output: Complete forensic audit breakdown view.
 
@@ -22,9 +22,18 @@ interface AnalysisCardProps {
 }
 
 export const AnalysisCard = ({ analysis }: AnalysisCardProps) => {
-  const isAudio = analysis.fileType === 'audio'
-  const isFake = analysis.verdict === 'DEEPFAKE' || analysis.result.includes('FAKE')
+  const fileType = analysis.fileType === 'audio' ? 'audio' : 'video'
+  const isAudio = fileType === 'audio'
+  const safeResult = analysis.result || ''
+  const isFake = analysis.verdict === 'DEEPFAKE' || safeResult.includes('FAKE')
+  const safeConfidence = Number.isFinite(Number(analysis.confidence)) ? Number(analysis.confidence) : 0
+  const safeProcessingTime = Number.isFinite(Number(analysis.processingTime))
+    ? Number(analysis.processingTime)
+    : 0
   const raw = analysis.raw
+  const waveformPeaks = Array.isArray(analysis.waveform?.peaks) ? analysis.waveform.peaks : []
+  const waveformDuration =
+    typeof analysis.waveform?.durationSeconds === 'number' ? analysis.waveform.durationSeconds : 0
 
   const timeline = isAudio
     ? [
@@ -64,7 +73,7 @@ export const AnalysisCard = ({ analysis }: AnalysisCardProps) => {
       telemetryItems.push({ label: 'Est. Bitrate', value: `${raw.bitrateKbps.toFixed(0)} kbps` })
     }
     if (raw.decision) {
-      telemetryItems.push({ label: 'Decision Signal', value: raw.decision.toUpperCase() })
+      telemetryItems.push({ label: 'Decision Signal', value: String(raw.decision).toUpperCase() })
     }
   }
 
@@ -72,25 +81,24 @@ export const AnalysisCard = ({ analysis }: AnalysisCardProps) => {
     <div className="space-y-6">
       <ForensicReasonsCard
         verdict={analysis.verdict}
-        resultLabel={analysis.result}
-        confidence={analysis.confidence}
-        fileType={analysis.fileType}
+        resultLabel={safeResult}
+        confidence={safeConfidence}
+        fileType={fileType}
         reasons={analysis.reasons}
         acousticShap={analysis.acousticShap}
       />
 
       <Card className="space-y-6 p-6 sm:p-7">
-        {/* Record Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-brand-border pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
           <div className="min-w-0">
-            <p className="text-[11px] uppercase tracking-wider text-brand-muted font-semibold">
+            <p className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
               Audit Target Record
             </p>
-            <h2 className="mt-1 text-xl font-display font-bold text-brand-text truncate">
+            <h2 className="mt-1 text-xl font-display font-bold text-slate-900 truncate">
               {analysis.fileName}
             </h2>
-            <p className="mt-1 text-xs text-brand-subtle font-mono">
-              {analysis.fileType.toUpperCase()} • {analysis.id} • {formatDate(analysis.createdAt)}
+            <p className="mt-1 text-xs text-slate-500 font-mono">
+              {fileType.toUpperCase()} • {analysis.id} • {formatDate(analysis.createdAt)}
             </p>
           </div>
 
@@ -123,15 +131,14 @@ export const AnalysisCard = ({ analysis }: AnalysisCardProps) => {
           </div>
         </div>
 
-        {/* Gauge + Metrics Grid */}
         <div className="grid gap-6 grid-cols-1 lg:grid-cols-[210px_1fr] items-start">
-          <div className="flex flex-col items-center justify-center rounded-xl border border-brand-border bg-brand-surface/80 p-5 space-y-2.5">
-            <ConfidenceScore confidence={analysis.confidence} isFake={isFake} />
+          <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50/70 p-5 space-y-2.5">
+            <ConfidenceScore confidence={safeConfidence} isFake={isFake} />
             <div className="text-center space-y-0.5">
-              <p className="text-xs font-semibold text-brand-text">
+              <p className="text-xs font-semibold text-slate-900">
                 {isFake ? 'Manipulation Signal' : 'Authentic Coherence'}
               </p>
-              <p className="text-[11px] text-brand-muted">
+              <p className="text-[11px] text-slate-500">
                 {isAudio ? 'Acoustic Transformer' : 'Multimodal Pipeline'}
               </p>
             </div>
@@ -146,77 +153,76 @@ export const AnalysisCard = ({ analysis }: AnalysisCardProps) => {
               />
               <MetricsCard
                 label="Confidence"
-                value={`${analysis.confidence.toFixed(1)}%`}
+                value={`${safeConfidence.toFixed(1)}%`}
                 icon={<CheckCircle2 className="h-4 w-4" />}
               />
               <MetricsCard
                 label="Inference Time"
-                value={`${analysis.processingTime}s`}
+                value={`${safeProcessingTime}s`}
                 icon={<Clock className="h-4 w-4" />}
               />
               <MetricsCard
                 label="Model Engine"
-                value={analysis.modelVersion}
+                value={analysis.modelVersion || 'Multimodal Pipeline'}
                 icon={isAudio ? <Volume2 className="h-4 w-4" /> : <Cpu className="h-4 w-4" />}
               />
             </div>
 
-            <div className="rounded-xl border border-brand-border bg-brand-surface/70 p-4 space-y-3">
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-[11px] uppercase tracking-wider text-brand-muted font-semibold">
+                <p className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
                   Pipeline Execution Timeline
                 </p>
-                <span className="text-[11px] text-brand-bright font-mono">100% Complete</span>
+                <span className="text-[11px] text-indigo-600 font-mono font-medium">100% Complete</span>
               </div>
               <DetectionTimeline events={timeline} />
             </div>
           </div>
         </div>
 
-        {/* File-Specific Telemetry Grid */}
         {telemetryItems.length > 0 && (
-          <div className="rounded-xl border border-brand-border bg-brand-surface/70 p-4 space-y-3">
-            <p className="text-[11px] uppercase tracking-wider text-brand-muted font-semibold">
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+            <p className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
               File-Specific Signal Telemetry
             </p>
             <div className="grid gap-2.5 grid-cols-2 sm:grid-cols-4">
               {telemetryItems.map((item) => (
                 <div
                   key={item.label}
-                  className="rounded-lg border border-brand-border bg-brand-card px-3 py-2"
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-2"
                 >
-                  <p className="text-[10px] uppercase tracking-wider text-brand-muted">{item.label}</p>
-                  <p className="text-xs font-mono font-semibold text-brand-text mt-0.5">{item.value}</p>
+                  <p className="text-[10px] uppercase tracking-wider text-slate-500">{item.label}</p>
+                  <p className="text-xs font-mono font-semibold text-slate-900 mt-0.5">{item.value}</p>
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        {/* Waveform Visualization (when audio track or audio file is present) */}
-        {analysis.waveform && analysis.waveform.peaks.length > 0 && (
-          <div className="rounded-xl border border-brand-border bg-brand-surface/70 p-4 space-y-3">
+        {waveformPeaks.length > 0 && (
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-brand-text">
-                <Activity className="h-4 w-4 text-brand-bright" />
+              <div className="flex items-center gap-2 text-slate-900">
+                <Activity className="h-4 w-4 text-indigo-600" />
                 <span className="text-xs font-semibold uppercase tracking-wider">
                   Audio Energy Envelope
                 </span>
               </div>
-              <span className="text-xs font-mono text-brand-muted">
-                {analysis.waveform.durationSeconds.toFixed(2)}s • 16 kHz Mono
+              <span className="text-xs font-mono text-slate-500">
+                {waveformDuration.toFixed(2)}s • 16 kHz Mono
               </span>
             </div>
 
-            <div className="h-16 flex items-center justify-between gap-1 p-2 rounded-xl bg-brand-bg border border-brand-border overflow-hidden">
-              {analysis.waveform.peaks.slice(0, 56).map((peak, idx) => {
-                const heightPct = Math.max(peak * 100, 10)
+            <div className="h-16 flex items-center justify-between gap-1 p-2 rounded-xl bg-white border border-slate-200 overflow-hidden">
+              {waveformPeaks.slice(0, 56).map((peak, idx) => {
+                const pVal = Number(peak) || 0
+                const heightPct = Math.max(pVal * 100, 10)
                 return (
                   <div
                     key={idx}
-                    className="flex-1 rounded-sm bg-teal-400/75"
+                    className="flex-1 rounded-sm bg-indigo-500/80"
                     style={{ height: `${heightPct}%` }}
-                    title={`Peak ${idx}: ${peak.toFixed(3)}`}
+                    title={`Peak ${idx}: ${pVal.toFixed(3)}`}
                   />
                 )
               })}

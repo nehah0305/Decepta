@@ -12,15 +12,15 @@ export const MobileNav = () => {
   const [open, setOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-30 border-b border-brand-border bg-brand-surface/95 px-4 py-3 backdrop-blur lg:hidden">
+    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-brand-bright" />
-          <p className="text-sm font-semibold tracking-tight text-brand-text">Decepta</p>
+          <ShieldCheck className="h-4 w-4 text-indigo-600" />
+          <p className="text-sm font-semibold tracking-tight text-slate-900">Decepta</p>
         </div>
         <button
           type="button"
-          className="rounded-lg border border-brand-border bg-brand-card p-2 text-brand-text"
+          className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-700"
           aria-label="Toggle navigation menu"
           onClick={() => setOpen((prev) => !prev)}
         >
@@ -36,7 +36,7 @@ export const MobileNav = () => {
               to={to}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
-                  isActive ? 'bg-white/[0.08] text-brand-text font-medium' : 'text-brand-subtle'
+                  isActive ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-slate-600 hover:bg-slate-100'
                 }`
               }
               onClick={() => setOpen(false)}

@@ -1,5 +1,5 @@
 // What: This file implements the Analysis module in frontend/src/pages/Analysis.tsx.
-// How: Resolves the requested detection record (or latest) and renders AnalysisCard with PDF/HTML export.
+// How: Resolves the requested detection record (or latest) and renders AnalysisCard cleanly.
 // Input: Route parameter `id`.
 // Output: Detailed forensic audit page.
 
@@ -24,7 +24,7 @@ export const Analysis = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-brand-border pb-5">
+      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div className="space-y-1.5">
           <div className="flex items-center gap-3">
             <Link to="/history">
@@ -32,15 +32,15 @@ export const Analysis = () => {
                 Back to History
               </Button>
             </Link>
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-brand-bright">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-indigo-600">
               Forensic Audit Document
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-brand-text">
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-slate-900">
             Detailed Forensic Report
           </h1>
-          <p className="text-sm text-brand-subtle">
+          <p className="text-sm text-slate-600">
             File-specific measurements, localized evidence, and model ablation context.
           </p>
         </div>
@@ -57,13 +57,13 @@ export const Analysis = () => {
       </header>
 
       {detections.length === 0 ? (
-        <div className="rounded-2xl border border-brand-border bg-brand-card p-10 text-center space-y-4">
-          <div className="p-3 rounded-xl bg-brand-surface text-brand-bright w-fit mx-auto border border-brand-border">
+        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center space-y-4 shadow-xs">
+          <div className="p-3 rounded-xl bg-indigo-50 text-indigo-600 w-fit mx-auto border border-indigo-200">
             <ShieldCheck className="h-7 w-7" />
           </div>
           <div className="space-y-1 max-w-md mx-auto">
-            <h3 className="text-lg font-display font-semibold text-brand-text">No Forensic Records Available</h3>
-            <p className="text-brand-subtle text-sm">
+            <h3 className="text-lg font-display font-semibold text-slate-900">No Forensic Records Available</h3>
+            <p className="text-slate-600 text-sm">
               Run a deepfake detection scan first to generate a detailed report.
             </p>
           </div>
@@ -74,13 +74,13 @@ export const Analysis = () => {
       ) : null}
 
       {detections.length > 0 && !analysis ? (
-        <div className="rounded-2xl border border-brand-border bg-brand-card p-10 text-center space-y-4">
-          <div className="p-3 rounded-xl bg-brand-surface text-amber-400 w-fit mx-auto border border-brand-border">
+        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center space-y-4 shadow-xs">
+          <div className="p-3 rounded-xl bg-amber-50 text-amber-600 w-fit mx-auto border border-amber-200">
             <History className="h-7 w-7" />
           </div>
           <div className="space-y-1 max-w-md mx-auto">
-            <h3 className="text-lg font-display font-semibold text-brand-text">Analysis Record Not Found</h3>
-            <p className="text-brand-subtle text-sm">
+            <h3 className="text-lg font-display font-semibold text-slate-900">Analysis Record Not Found</h3>
+            <p className="text-slate-600 text-sm">
               The requested report ID could not be located in current session history.
             </p>
           </div>

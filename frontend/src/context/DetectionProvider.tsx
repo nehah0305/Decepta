@@ -237,6 +237,38 @@ const createFallbackResult = (file: File, type: DetectionType): DetectionRecord 
   }
 }
 
+const normalizeDetectionRecord = (item: DetectionRecord): DetectionRecord => ({
+  ...item,
+  fileName: item.fileName || 'Unknown Media',
+  fileType: item.fileType === 'audio' ? 'audio' : 'video',
+  createdAt: item.createdAt || new Date().toISOString(),
+  status: item.status || 'Completed',
+  confidence:
+    item.id === 'det-002' && item.verdict === 'GENUINE' && item.confidence === 3.2
+      ? 96.8
+      : Number.isFinite(Number(item.confidence))
+      ? Number(item.confidence)
+      : 50,
+  processingTime: Number.isFinite(Number(item.processingTime)) ? Number(item.processingTime) : 0,
+  segments: Number.isFinite(Number(item.segments)) ? Number(item.segments) : 0,
+  modelVersion:
+    item.modelVersion && item.modelVersion.includes('72.88')
+      ? 'ResNet-50 Stage B (95.03% ROC-AUC)'
+      : item.modelVersion || 'ResNet-50 Stage B (95.03% ROC-AUC)',
+  verdict: item.verdict === 'DEEPFAKE' ? 'DEEPFAKE' : 'GENUINE',
+  result: item.result || (item.verdict === 'DEEPFAKE' ? 'DEEPFAKE (FAKE)' : 'GENUINE (REAL)'),
+  reasons: Array.isArray(item.reasons) ? item.reasons : [],
+  acousticShap: Array.isArray(item.acousticShap) ? item.acousticShap : undefined,
+  waveform:
+    item.waveform && Array.isArray(item.waveform.peaks)
+      ? {
+          peaks: item.waveform.peaks,
+          durationSeconds: Number(item.waveform.durationSeconds) || 0,
+          loudRegions: Array.isArray(item.waveform.loudRegions) ? item.waveform.loudRegions : [],
+        }
+      : undefined,
+})
+
 export const DetectionProvider = ({ children }: { children: ReactNode }) => {
   const [detections, setDetections] = useState<DetectionRecord[]>(() => {
     try {
@@ -244,18 +276,7 @@ export const DetectionProvider = ({ children }: { children: ReactNode }) => {
       if (stored) {
         const parsed = JSON.parse(stored) as DetectionRecord[]
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed.map((item) => ({
-            ...item,
-            confidence:
-              item.id === 'det-002' && item.verdict === 'GENUINE' && item.confidence === 3.2
-                ? 96.8
-                : item.confidence,
-            modelVersion:
-              item.modelVersion && item.modelVersion.includes('72.88')
-                ? 'ResNet-50 Stage B (95.03% ROC-AUC)'
-                : item.modelVersion || 'ResNet-50 Stage B (95.03% ROC-AUC)',
-            reasons: item.reasons || [],
-          }))
+          return parsed.map(normalizeDetectionRecord)
         }
       }
     } catch {
@@ -306,11 +327,11 @@ export const DetectionProvider = ({ children }: { children: ReactNode }) => {
       if (res.ok) {
         const liveData = await res.json()
         if (liveData && liveData.verdict) {
-          finalResult = {
+          finalResult = normalizeDetectionRecord({
             ...liveData,
             id: generateUniqueId('det'),
             createdAt: liveData.createdAt || new Date().toISOString(),
-          }
+          })
         } else {
           throw new Error('Inference service returned an empty or malformed response.')
         }

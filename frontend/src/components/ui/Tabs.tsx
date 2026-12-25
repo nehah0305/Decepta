@@ -1,5 +1,5 @@
 // What: This file implements the Tabs module in frontend/src/components/ui/Tabs.tsx.
-// How: Provides a restrained segmented control with subtle active surface contrast.
+// How: Renders a crisp segmented control on light clinical surfaces.
 // Input: Selected value, item definitions, and onChange handler.
 // Output: Segmented tab selector.
 
@@ -15,7 +15,7 @@ interface TabsProps<T extends string> {
 }
 
 export const Tabs = <T extends string>({ value, items, onChange }: TabsProps<T>) => (
-  <div className="inline-flex rounded-xl border border-brand-border bg-brand-surface p-1">
+  <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
     {items.map((item) => (
       <button
         key={item.value}
@@ -23,8 +23,8 @@ export const Tabs = <T extends string>({ value, items, onChange }: TabsProps<T>)
         onClick={() => onChange(item.value)}
         className={`rounded-lg px-4 py-1.5 text-sm font-medium transition-colors ${
           value === item.value
-            ? 'bg-brand-card2 text-brand-text shadow-xs border border-white/10'
-            : 'text-brand-subtle hover:text-brand-text border border-transparent'
+            ? 'bg-white text-slate-900 shadow-xs border border-slate-200'
+            : 'text-slate-600 hover:text-slate-900 border border-transparent'
         }`}
       >
         {item.label}

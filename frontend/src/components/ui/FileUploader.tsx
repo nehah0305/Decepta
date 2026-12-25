@@ -1,5 +1,5 @@
 // What: This file implements the FileUploader module in frontend/src/components/ui/FileUploader.tsx.
-// How: It validates drag-and-drop or browsed media files by MIME type and file extension.
+// How: Validates drag-and-drop or browsed media files by MIME type and extension on a clean light dropzone.
 // Input: DetectionType ('video' | 'audio'), selected File or null, and onFileSelect callback.
 // Output: Accessible file dropzone UI and selected file metadata preview.
 
@@ -77,10 +77,10 @@ export const FileUploader = ({ acceptType, file, onFileSelect }: FileUploaderPro
         onDragLeave={() => setIsOver(false)}
         onDrop={onDropFile}
         onClick={() => inputRef.current?.click()}
-        className={`group w-full rounded-xl border border-dashed p-8 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright ${
+        className={`group w-full rounded-xl border border-dashed p-8 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 ${
           isOver
-            ? 'border-brand-bright/70 bg-brand-primary/10'
-            : 'border-brand-border bg-brand-surface/70 hover:border-white/20 hover:bg-brand-card/70'
+            ? 'border-indigo-500 bg-indigo-50/70'
+            : 'border-slate-300 bg-slate-50/70 hover:border-slate-400 hover:bg-slate-50'
         }`}
       >
         <input
@@ -96,24 +96,24 @@ export const FileUploader = ({ acceptType, file, onFileSelect }: FileUploaderPro
           }}
         />
         <div className="mx-auto max-w-md text-center">
-          <div className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-xl border border-brand-border bg-brand-card text-brand-bright">
+          <div className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-xl border border-slate-200 bg-white text-indigo-600 shadow-xs">
             <UploadCloud className="h-5 w-5" />
           </div>
-          <p className="text-base font-semibold text-brand-text">
+          <p className="text-base font-semibold text-slate-900">
             Drop {acceptType === 'video' ? 'video' : 'audio'} file here or browse
           </p>
-          <p className="mt-1 text-xs text-brand-muted">
+          <p className="mt-1 text-xs text-slate-500">
             Supported: {acceptedExtensionsMap[acceptType].map((e) => e.slice(1).toUpperCase()).join(', ')}
           </p>
         </div>
       </button>
 
       {file ? (
-        <div className="rounded-xl border border-brand-border bg-brand-card/80 px-4 py-3">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-brand-text">{file.name}</p>
-              <p className="text-xs text-brand-muted">
+              <p className="truncate text-sm font-medium text-slate-900">{file.name}</p>
+              <p className="text-xs text-slate-500">
                 {file.type || 'Media file'} • {formatSize(file.size)}
               </p>
             </div>
@@ -136,7 +136,7 @@ export const FileUploader = ({ acceptType, file, onFileSelect }: FileUploaderPro
         </div>
       ) : null}
 
-      {error ? <p className="text-xs text-rose-400">{error}</p> : null}
+      {error ? <p className="text-xs text-rose-600">{error}</p> : null}
     </div>
   )
 }
