@@ -12,12 +12,12 @@ interface MetricsCardProps {
 }
 
 export const MetricsCard = ({ label, value, icon }: MetricsCardProps) => (
-  <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-1.5">
+  <div className="rounded-xl border border-brand-border bg-brand-bg/75 p-3.5 space-y-1.5">
     <div className="flex items-center justify-between gap-2">
-      <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">{label}</p>
-      {icon ? <span className="text-slate-500">{icon}</span> : null}
+      <p className="text-[11px] font-medium uppercase tracking-wider text-brand-muted">{label}</p>
+      {icon ? <span className="text-brand-primary">{icon}</span> : null}
     </div>
-    <p className="text-base font-semibold text-slate-900 truncate" title={value}>
+    <p className="text-base font-semibold text-brand-text truncate" title={value}>
       {value}
     </p>
   </div>

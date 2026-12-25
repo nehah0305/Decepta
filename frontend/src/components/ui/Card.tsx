@@ -12,7 +12,7 @@ interface CardProps {
 
 export const Card = ({ children, className = '' }: CardProps) => (
   <section
-    className={`rounded-2xl border border-slate-200 bg-white p-6 shadow-xs ${className}`}
+    className={`rounded-2xl border border-brand-border bg-brand-card p-6 shadow-xs ${className}`}
   >
     {children}
   </section>

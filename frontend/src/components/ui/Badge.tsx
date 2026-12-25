@@ -9,10 +9,10 @@ interface BadgeProps {
 }
 
 const tones = {
-  success: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  warning: 'bg-amber-50 text-amber-700 border-amber-200',
+  success: 'bg-brand-primary-soft text-brand-primary border-brand-border-glow',
+  warning: 'bg-brand-amber-soft text-brand-amber-deep border-brand-amber-border',
   error: 'bg-rose-50 text-rose-700 border-rose-200',
-  neutral: 'bg-slate-100 text-slate-700 border-slate-200',
+  neutral: 'bg-brand-card2 text-brand-subtle border-brand-border',
 }
 
 export const Badge = ({ label, tone = 'neutral' }: BadgeProps) => (

@@ -11,12 +11,12 @@ interface DetectionTimelineProps {
 
 export const DetectionTimeline = ({ events }: DetectionTimelineProps) => (
   <div className="space-y-3.5">
-    <div className="h-2.5 overflow-hidden rounded-full bg-slate-200 flex items-center p-0.5 gap-0.5">
+    <div className="h-2.5 overflow-hidden rounded-full bg-brand-card2 flex items-center p-0.5 gap-0.5">
       {events.map((event) => (
         <div
           key={event.label}
           className={`h-full rounded-full transition-all duration-500 ${
-            event.active ? 'bg-indigo-600' : 'bg-slate-300'
+            event.active ? 'bg-brand-primary' : 'bg-brand-border'
           }`}
           style={{ width: `${event.end - event.start}%` }}
           title={`${event.label}: ${event.start}% – ${event.end}%`}
@@ -30,17 +30,17 @@ export const DetectionTimeline = ({ events }: DetectionTimelineProps) => (
           key={event.label}
           className={`rounded-xl border p-3 space-y-1 ${
             event.active
-              ? 'border-slate-200 bg-white text-slate-900'
-              : 'border-slate-200/70 bg-slate-50 text-slate-500'
+              ? 'border-brand-border bg-brand-card text-brand-text'
+              : 'border-brand-border/70 bg-brand-bg text-brand-muted'
           }`}
         >
           <div className="flex items-center justify-between gap-2 text-xs font-medium">
             <span className="truncate">{event.label}</span>
-            <span className="font-mono text-[10px] text-indigo-600 font-semibold shrink-0">
+            <span className="font-mono text-[10px] text-brand-primary font-semibold shrink-0">
               {event.end - event.start}%
             </span>
           </div>
-          <p className="text-[11px] font-mono text-slate-500">
+          <p className="text-[11px] font-mono text-brand-muted">
             Stage {event.start}–{event.end}%
           </p>
         </div>

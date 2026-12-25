@@ -89,15 +89,15 @@ export const AnalysisCard = ({ analysis }: AnalysisCardProps) => {
       />
 
       <Card className="space-y-6 p-6 sm:p-7">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-brand-border pb-5">
           <div className="min-w-0">
-            <p className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+            <p className="text-[11px] uppercase tracking-wider text-brand-muted font-semibold">
               Audit Target Record
             </p>
-            <h2 className="mt-1 text-xl font-display font-bold text-slate-900 truncate">
+            <h2 className="mt-1 text-xl font-display font-bold text-brand-text truncate">
               {analysis.fileName}
             </h2>
-            <p className="mt-1 text-xs text-slate-500 font-mono">
+            <p className="mt-1 text-xs text-brand-muted font-mono">
               {fileType.toUpperCase()} • {analysis.id} • {formatDate(analysis.createdAt)}
             </p>
           </div>
@@ -132,13 +132,13 @@ export const AnalysisCard = ({ analysis }: AnalysisCardProps) => {
         </div>
 
         <div className="grid gap-6 grid-cols-1 lg:grid-cols-[210px_1fr] items-start">
-          <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50/70 p-5 space-y-2.5">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-brand-border bg-brand-bg/75 p-5 space-y-2.5">
             <ConfidenceScore confidence={safeConfidence} isFake={isFake} />
             <div className="text-center space-y-0.5">
-              <p className="text-xs font-semibold text-slate-900">
+              <p className="text-xs font-semibold text-brand-text">
                 {isFake ? 'Manipulation Signal' : 'Authentic Coherence'}
               </p>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-brand-muted">
                 {isAudio ? 'Acoustic Transformer' : 'Multimodal Pipeline'}
               </p>
             </div>
@@ -168,12 +168,12 @@ export const AnalysisCard = ({ analysis }: AnalysisCardProps) => {
               />
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+            <div className="rounded-xl border border-brand-border bg-brand-bg/75 p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+                <p className="text-[11px] uppercase tracking-wider text-brand-muted font-semibold">
                   Pipeline Execution Timeline
                 </p>
-                <span className="text-[11px] text-indigo-600 font-mono font-medium">100% Complete</span>
+                <span className="text-[11px] text-brand-primary font-mono font-medium">100% Complete</span>
               </div>
               <DetectionTimeline events={timeline} />
             </div>
@@ -181,18 +181,18 @@ export const AnalysisCard = ({ analysis }: AnalysisCardProps) => {
         </div>
 
         {telemetryItems.length > 0 && (
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-            <p className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+          <div className="rounded-xl border border-brand-border bg-brand-bg/75 p-4 space-y-3">
+            <p className="text-[11px] uppercase tracking-wider text-brand-muted font-semibold">
               File-Specific Signal Telemetry
             </p>
             <div className="grid gap-2.5 grid-cols-2 sm:grid-cols-4">
               {telemetryItems.map((item) => (
                 <div
                   key={item.label}
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-2"
+                  className="rounded-lg border border-brand-border bg-brand-card px-3 py-2"
                 >
-                  <p className="text-[10px] uppercase tracking-wider text-slate-500">{item.label}</p>
-                  <p className="text-xs font-mono font-semibold text-slate-900 mt-0.5">{item.value}</p>
+                  <p className="text-[10px] uppercase tracking-wider text-brand-muted">{item.label}</p>
+                  <p className="text-xs font-mono font-semibold text-brand-text mt-0.5">{item.value}</p>
                 </div>
               ))}
             </div>
@@ -200,27 +200,27 @@ export const AnalysisCard = ({ analysis }: AnalysisCardProps) => {
         )}
 
         {waveformPeaks.length > 0 && (
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+          <div className="rounded-xl border border-brand-border bg-brand-bg/75 p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-slate-900">
-                <Activity className="h-4 w-4 text-indigo-600" />
+              <div className="flex items-center gap-2 text-brand-text">
+                <Activity className="h-4 w-4 text-brand-primary" />
                 <span className="text-xs font-semibold uppercase tracking-wider">
                   Audio Energy Envelope
                 </span>
               </div>
-              <span className="text-xs font-mono text-slate-500">
+              <span className="text-xs font-mono text-brand-muted">
                 {waveformDuration.toFixed(2)}s • 16 kHz Mono
               </span>
             </div>
 
-            <div className="h-16 flex items-center justify-between gap-1 p-2 rounded-xl bg-white border border-slate-200 overflow-hidden">
+            <div className="h-16 flex items-center justify-between gap-1 p-2 rounded-xl bg-brand-card border border-brand-border overflow-hidden">
               {waveformPeaks.slice(0, 56).map((peak, idx) => {
                 const pVal = Number(peak) || 0
                 const heightPct = Math.max(pVal * 100, 10)
                 return (
                   <div
                     key={idx}
-                    className="flex-1 rounded-sm bg-indigo-500/80"
+                    className={`flex-1 rounded-sm ${pVal > 0.72 ? 'bg-brand-amber' : 'bg-brand-primary/80'}`}
                     style={{ height: `${heightPct}%` }}
                     title={`Peak ${idx}: ${pVal.toFixed(3)}`}
                   />

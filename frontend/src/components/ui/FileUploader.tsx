@@ -77,10 +77,10 @@ export const FileUploader = ({ acceptType, file, onFileSelect }: FileUploaderPro
         onDragLeave={() => setIsOver(false)}
         onDrop={onDropFile}
         onClick={() => inputRef.current?.click()}
-        className={`group w-full rounded-xl border border-dashed p-8 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 ${
+        className={`group w-full rounded-xl border border-dashed p-8 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/35 ${
           isOver
-            ? 'border-indigo-500 bg-indigo-50/70'
-            : 'border-slate-300 bg-slate-50/70 hover:border-slate-400 hover:bg-slate-50'
+            ? 'border-brand-primary bg-brand-primary-soft/80'
+            : 'border-brand-border bg-brand-bg/70 hover:border-brand-border-glow hover:bg-brand-bg'
         }`}
       >
         <input
@@ -96,24 +96,24 @@ export const FileUploader = ({ acceptType, file, onFileSelect }: FileUploaderPro
           }}
         />
         <div className="mx-auto max-w-md text-center">
-          <div className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-xl border border-slate-200 bg-white text-indigo-600 shadow-xs">
+          <div className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-xl border border-brand-border bg-brand-card text-brand-primary shadow-xs">
             <UploadCloud className="h-5 w-5" />
           </div>
-          <p className="text-base font-semibold text-slate-900">
+          <p className="text-base font-semibold text-brand-text">
             Drop {acceptType === 'video' ? 'video' : 'audio'} file here or browse
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-brand-muted">
             Supported: {acceptedExtensionsMap[acceptType].map((e) => e.slice(1).toUpperCase()).join(', ')}
           </p>
         </div>
       </button>
 
       {file ? (
-        <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+        <div className="rounded-xl border border-brand-border bg-brand-bg px-4 py-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-slate-900">{file.name}</p>
-              <p className="text-xs text-slate-500">
+              <p className="truncate text-sm font-medium text-brand-text">{file.name}</p>
+              <p className="text-xs text-brand-muted">
                 {file.type || 'Media file'} • {formatSize(file.size)}
               </p>
             </div>

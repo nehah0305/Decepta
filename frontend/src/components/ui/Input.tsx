@@ -15,12 +15,12 @@ export const Input = ({ label, id, error, className = '', ...props }: InputProps
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor={inputId} className="text-sm font-medium text-slate-700 block">
+      <label htmlFor={inputId} className="text-sm font-medium text-brand-subtle block">
         {label}
       </label>
       <input
         id={inputId}
-        className={`w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30 focus-visible:border-indigo-500 ${
+        className={`w-full rounded-xl border border-brand-border bg-brand-card px-3.5 py-2.5 text-sm text-brand-text placeholder:text-brand-muted transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/30 focus-visible:border-brand-primary ${
           error ? 'border-rose-400' : ''
         } ${className}`}
         {...props}

@@ -8,9 +8,9 @@ interface ProgressProps {
 }
 
 export const Progress = ({ value }: ProgressProps) => (
-  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+  <div className="h-2 w-full overflow-hidden rounded-full bg-brand-card2">
     <div
-      className="h-full rounded-full bg-indigo-600 transition-all duration-300"
+      className="h-full rounded-full bg-brand-primary transition-all duration-300"
       style={{ width: `${Math.max(0, Math.min(100, value))}%` }}
     />
   </div>

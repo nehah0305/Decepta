@@ -7,9 +7,9 @@ import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react'
 import { useToast } from '../../hooks/useToast'
 
 const iconMap = {
-  success: { Icon: CheckCircle2, color: 'text-emerald-600' },
+  success: { Icon: CheckCircle2, color: 'text-brand-primary' },
   error: { Icon: AlertCircle, color: 'text-rose-600' },
-  info: { Icon: Info, color: 'text-indigo-600' },
+  info: { Icon: Info, color: 'text-brand-amber-deep' },
 }
 
 export const ToastViewport = () => {
@@ -23,21 +23,21 @@ export const ToastViewport = () => {
         return (
           <div
             key={toast.id}
-            className="pointer-events-auto animate-slide-in rounded-xl border border-slate-200 bg-white p-3.5 text-sm shadow-lg"
+            className="pointer-events-auto animate-slide-in rounded-xl border border-brand-border bg-brand-card p-3.5 text-sm shadow-lg"
           >
             <div className="flex items-start gap-2.5">
               <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${color}`} />
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-slate-900">{toast.title}</p>
+                <p className="font-medium text-brand-text">{toast.title}</p>
                 {toast.description ? (
-                  <p className="mt-0.5 text-xs text-slate-600 leading-relaxed">{toast.description}</p>
+                  <p className="mt-0.5 text-xs text-brand-subtle leading-relaxed">{toast.description}</p>
                 ) : null}
               </div>
               <button
                 type="button"
                 aria-label="Dismiss notification"
                 onClick={() => dismissToast(toast.id)}
-                className="rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-md p-1 text-brand-muted transition hover:bg-brand-card2 hover:text-brand-text"
               >
                 <X className="h-4 w-4" />
               </button>

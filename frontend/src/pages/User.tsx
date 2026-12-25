@@ -53,34 +53,34 @@ export const User = () => {
   return (
     <div className="space-y-6 animate-fade-in">
       <header className="space-y-1.5">
-        <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+        <p className="text-xs font-semibold uppercase tracking-wider text-brand-primary">
           Account &amp; Credentials
         </p>
-        <h1 className="text-2xl sm:text-3xl font-display font-bold text-slate-900">
+        <h1 className="text-2xl sm:text-3xl font-display font-bold text-brand-text">
           Analyst Profile
         </h1>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-brand-subtle">
           Manage your session identity and view forensic audit counts.
         </p>
       </header>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs">
+      <div className="rounded-2xl border border-brand-border bg-brand-card p-6 sm:p-7 shadow-xs">
         <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
           <div className="flex flex-col items-center justify-center space-y-3 text-center">
             <div className="relative">
-              <div className="grid h-36 w-36 place-items-center rounded-2xl border border-indigo-200 bg-indigo-50 text-5xl font-display font-bold text-indigo-700">
+              <div className="grid h-36 w-36 place-items-center rounded-2xl border border-brand-border-glow bg-brand-primary text-5xl font-display font-bold text-white">
                 {profile.name ? profile.name.slice(0, 1).toUpperCase() : 'U'}
               </div>
-              <div className="absolute -bottom-2 -right-2 h-10 w-10 rounded-xl bg-white border border-slate-200 shadow-xs grid place-items-center">
-                <UserIcon className="h-5 w-5 text-indigo-600" />
+              <div className="absolute -bottom-2 -right-2 h-10 w-10 rounded-xl bg-brand-charcoal shadow-xs grid place-items-center">
+                <UserIcon className="h-5 w-5 text-brand-amber" />
               </div>
             </div>
 
             <div className="space-y-1 pt-1">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-medium">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-amber-soft border border-brand-amber-border text-brand-amber-deep text-xs font-medium">
                 <Award className="h-3.5 w-3.5" /> Forensic Analyst
               </span>
-              <p className="text-[11px] text-slate-500 font-mono">
+              <p className="text-[11px] text-brand-muted font-mono">
                 ID: {profile.id.slice(0, 12).toUpperCase()}
               </p>
             </div>
@@ -88,7 +88,7 @@ export const User = () => {
 
           <div className="space-y-5">
             <div className="space-y-4">
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <p className="text-xs font-semibold text-brand-muted uppercase tracking-wider">
                 Account Information
               </p>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -118,23 +118,23 @@ export const User = () => {
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-200 space-y-0.5">
-                <p className="text-[10px] uppercase font-semibold text-slate-500">Audits Logged</p>
-                <p className="text-base font-mono font-bold text-indigo-600">
+              <div className="rounded-xl bg-brand-bg p-3.5 border border-brand-border space-y-0.5">
+                <p className="text-[10px] uppercase font-semibold text-brand-muted">Audits Logged</p>
+                <p className="text-base font-mono font-bold text-brand-primary">
                   {detections.length} Scan{detections.length !== 1 ? 's' : ''}
                 </p>
               </div>
-              <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-200 space-y-0.5">
-                <p className="text-[10px] uppercase font-semibold text-slate-500">Organization</p>
-                <p className="text-sm font-semibold text-slate-900 truncate">Decepta Labs</p>
+              <div className="rounded-xl bg-brand-bg p-3.5 border border-brand-border space-y-0.5">
+                <p className="text-[10px] uppercase font-semibold text-brand-muted">Organization</p>
+                <p className="text-sm font-semibold text-brand-text truncate">Decepta Labs</p>
               </div>
-              <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-200 space-y-0.5 col-span-2 sm:col-span-1">
-                <p className="text-[10px] uppercase font-semibold text-slate-500">Access Mode</p>
-                <p className="text-sm font-semibold text-emerald-700">Local Workspace</p>
+              <div className="rounded-xl bg-brand-bg p-3.5 border border-brand-border space-y-0.5 col-span-2 sm:col-span-1">
+                <p className="text-[10px] uppercase font-semibold text-brand-muted">Access Mode</p>
+                <p className="text-sm font-semibold text-brand-primary">Local Workspace</p>
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-3 pt-3 border-t border-slate-200">
+            <div className="flex flex-wrap gap-3 pt-3 border-t border-brand-border">
               <Button
                 type="button"
                 onClick={save}

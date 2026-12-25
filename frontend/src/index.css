@@ -6,19 +6,33 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-brand-bg: #f8fafc;
+  /* 4-Color Core Palette from Design System (#f4f2f2, #1d2128, #215e61, #ff9e20) */
+  --color-brand-bg: #f4f2f2;
   --color-brand-surface: #ffffff;
   --color-brand-card: #ffffff;
-  --color-brand-card2: #f1f5f9;
-  --color-brand-border: #e2e8f0;
-  --color-brand-border-glow: #c7d2fe;
-  --color-brand-primary: #4f46e5;
-  --color-brand-bright: #4338ca;
-  --color-brand-accent: #0f766e;
-  --color-brand-neon: #2563eb;
-  --color-brand-text: #0f172a;
-  --color-brand-subtle: #475569;
-  --color-brand-muted: #64748b;
+  --color-brand-card2: #ebe8e7;
+  --color-brand-border: #dedad9;
+  --color-brand-border-glow: #b4cecf;
+
+  /* Primary Interactive: Deep Slate-Teal (#215e61) */
+  --color-brand-primary: #215e61;
+  --color-brand-bright: #18494c;
+  --color-brand-primary-soft: #e7f0f0;
+  --color-brand-accent: #215e61;
+
+  /* Secondary Accent: Warm Amber (#ff9e20) */
+  --color-brand-amber: #ff9e20;
+  --color-brand-amber-deep: #b36200;
+  --color-brand-amber-soft: #fff4e3;
+  --color-brand-amber-border: #ffd69c;
+  --color-brand-neon: #ff9e20;
+
+  /* Typography & Anchors: Deep Charcoal (#1d2128) */
+  --color-brand-charcoal: #1d2128;
+  --color-brand-charcoal-soft: #2c323c;
+  --color-brand-text: #1d2128;
+  --color-brand-subtle: #484f59;
+  --color-brand-muted: #6c737d;
 }
 
 :root {
@@ -40,20 +54,20 @@
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #ebe8e7;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #c8c3c2;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #215e61;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: #f8fafc;
+  background: #f4f2f2;
   color: var(--color-brand-text);
   overflow-x: hidden;
 }
@@ -64,8 +78,8 @@ body {
 
 .bg-grid-overlay {
   background-image:
-    linear-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+    linear-gradient(rgba(29, 33, 40, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(29, 33, 40, 0.035) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
@@ -102,19 +116,19 @@ body {
 /* Clean Surface Utilities */
 .glass-effect {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -10px rgba(15, 23, 42, 0.08);
+  border: 1px solid #dedad9;
+  box-shadow: 0 1px 2px rgba(29, 33, 40, 0.04), 0 6px 20px -10px rgba(29, 33, 40, 0.07);
 }
 
 .glass-effect-sm {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: #f9f7f7;
+  border: 1px solid #dedad9;
 }
 
 .glass-effect-lg {
   background: #ffffff;
-  border: 1px solid #cbd5e1;
-  box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.12);
+  border: 1px solid #cdc7c6;
+  box-shadow: 0 12px 32px -8px rgba(29, 33, 40, 0.12);
 }
 
 /* Typography */
@@ -133,15 +147,15 @@ body {
 }
 
 .gradient-text {
-  color: #0f172a;
+  color: #1d2128;
 }
 
 .gradient-text-teal-cyan {
-  color: #0f172a;
+  color: #215e61;
 }
 
 .glow-effect {
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 3px rgba(29, 33, 40, 0.08);
 }
 
 .glow-effect-sm {

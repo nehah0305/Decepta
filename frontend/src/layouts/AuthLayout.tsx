@@ -6,7 +6,7 @@
 import { Outlet } from 'react-router-dom'
 
 export const AuthLayout = () => (
-  <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-50 px-4 py-12">
+  <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-brand-bg px-4 py-12">
     <div className="pointer-events-none absolute inset-0 bg-grid-overlay" />
     <div className="relative w-full max-w-md animate-fade-in">
       <Outlet />

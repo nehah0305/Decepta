@@ -92,8 +92,8 @@ export const generateReportHTML = (analysis: DetectionRecord): string => {
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #0f172a;
-      background: #ffffff;
+      color: #1d2128;
+      background: #f4f2f2;
       padding: 40px;
       line-height: 1.55;
       font-size: 13px;
@@ -101,14 +101,15 @@ export const generateReportHTML = (analysis: DetectionRecord): string => {
     .report-card {
       max-width: 880px;
       margin: 0 auto;
-      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      border: 1px solid #dedad9;
       border-radius: 10px;
       padding: 36px;
       position: relative;
     }
     .header-table {
       width: 100%;
-      border-bottom: 1.5px solid #0f172a;
+      border-bottom: 1.5px solid #1d2128;
       padding-bottom: 18px;
       margin-bottom: 24px;
     }
@@ -116,14 +117,14 @@ export const generateReportHTML = (analysis: DetectionRecord): string => {
       font-size: 22px;
       font-weight: 700;
       letter-spacing: 0.08em;
-      color: #0f172a;
+      color: #1d2128;
     }
     .meta-box {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 14px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: #f4f2f2;
+      border: 1px solid #dedad9;
       border-radius: 8px;
       padding: 16px;
       margin-bottom: 24px;
@@ -133,10 +134,10 @@ export const generateReportHTML = (analysis: DetectionRecord): string => {
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
-      color: #64748b;
+      color: #6c737d;
       letter-spacing: 0.06em;
     }
-    .meta-val { font-size: 13px; font-weight: 600; color: #0f172a; word-break: break-word; }
+    .meta-val { font-size: 13px; font-weight: 600; color: #1d2128; word-break: break-word; }
     .verdict-banner {
       padding: 18px 20px;
       border-radius: 8px;
@@ -146,8 +147,8 @@ export const generateReportHTML = (analysis: DetectionRecord): string => {
       align-items: center;
       gap: 16px;
     }
-    .verdict-banner.fake { background: #fef2f2; border: 1.5px solid #ef4444; color: #991b1b; }
-    .verdict-banner.real { background: #f0fdf4; border: 1.5px solid #10b981; color: #065f46; }
+    .verdict-banner.fake { background: #fef2f2; border: 1.5px solid #d94848; color: #8c2323; }
+    .verdict-banner.real { background: #e7f0f0; border: 1.5px solid #215e61; color: #18494c; }
     .verdict-title { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
     .verdict-desc { font-size: 12px; margin-top: 4px; }
     .section-header {
@@ -156,8 +157,8 @@ export const generateReportHTML = (analysis: DetectionRecord): string => {
       letter-spacing: 0.06em;
       text-transform: uppercase;
       margin: 26px 0 10px 0;
-      color: #0f172a;
-      border-bottom: 1px solid #e2e8f0;
+      color: #1d2128;
+      border-bottom: 1px solid #dedad9;
       padding-bottom: 6px;
     }
     .reasons-table, .shap-table, .evidence-table {
@@ -167,21 +168,21 @@ export const generateReportHTML = (analysis: DetectionRecord): string => {
       font-size: 12px;
     }
     .reasons-table th, .shap-table th {
-      background: #f1f5f9;
+      background: #f4f2f2;
       padding: 8px 12px;
       text-align: left;
       font-weight: 700;
       text-transform: uppercase;
       font-size: 10px;
-      color: #475569;
-      border: 1px solid #cbd5e1;
+      color: #484f59;
+      border: 1px solid #dedad9;
     }
     .reasons-table td, .shap-table td, .evidence-table td {
       padding: 9px 12px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #dedad9;
       vertical-align: top;
     }
-    .evidence-table td:first-child { width: 42%; background: #f8fafc; color: #475569; font-weight: 600; }
+    .evidence-table td:first-child { width: 42%; background: #f4f2f2; color: #484f59; font-weight: 600; }
     .risk-badge {
       display: inline-block;
       padding: 2px 8px;
@@ -191,20 +192,20 @@ export const generateReportHTML = (analysis: DetectionRecord): string => {
       text-transform: uppercase;
     }
     .risk-high { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
-    .risk-medium { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
-    .risk-normal { background: #d1fae5; color: #047857; border: 1px solid #6ee7b7; }
+    .risk-medium { background: #fff4e3; color: #b36200; border: 1px solid #ffd69c; }
+    .risk-normal { background: #e7f0f0; color: #215e61; border: 1px solid #b4cecf; }
     .location-badge {
       font-family: monospace;
       font-size: 10px;
-      background: #f8fafc;
+      background: #f4f2f2;
       padding: 2px 6px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #dedad9;
       border-radius: 4px;
       display: inline-block;
     }
     .interpretation-box {
-      background: #f8fafc;
-      border-left: 3px solid ${isFake ? '#ef4444' : '#10b981'};
+      background: #f4f2f2;
+      border-left: 3px solid ${isFake ? '#d94848' : '#215e61'};
       padding: 14px;
       margin-bottom: 20px;
       font-size: 12px;
@@ -212,11 +213,11 @@ export const generateReportHTML = (analysis: DetectionRecord): string => {
     .footer-note {
       margin-top: 28px;
       padding-top: 14px;
-      border-top: 1px solid #e2e8f0;
+      border-top: 1px solid #dedad9;
       display: flex;
       justify-content: space-between;
       font-size: 10px;
-      color: #64748b;
+      color: #6c737d;
       font-family: monospace;
     }
   </style>
@@ -337,7 +338,7 @@ export const generateReportHTML = (analysis: DetectionRecord): string => {
                 ? 'Frequency Spectrum'
                 : 'Temporal Dynamics'
             }</td>
-            <td style="font-weight: 700; color: ${s.value >= 0 ? '#b91c1c' : '#047857'};">
+            <td style="font-weight: 700; color: ${s.value >= 0 ? '#b91c1c' : '#215e61'};">
               ${s.value >= 0 ? '+' : ''}${s.value.toFixed(4)}
             </td>
             <td>${s.value >= 0 ? 'Pushes toward Synthetic AI Vocoder' : 'Pushes toward Organic Human Vocal Tract'}</td>
@@ -380,7 +381,7 @@ export const generateReportHTML = (analysis: DetectionRecord): string => {
       </tbody>
     </table>
 
-    <div style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px; border-radius: 6px; font-size: 11px; color: #334155; margin-top: 20px;">
+    <div style="background: #f4f2f2; border: 1px solid #dedad9; padding: 12px; border-radius: 6px; font-size: 11px; color: #484f59; margin-top: 20px;">
       <strong>Report scope:</strong> This document records the result and file-specific evidence available at detection time. It is intended for automated triage alongside provenance and chain-of-custody verification.
     </div>
 

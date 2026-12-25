@@ -48,15 +48,15 @@ export const Register = () => {
     <div className="w-full space-y-6 max-w-md mx-auto">
       <div className="space-y-2 text-center">
         <div className="flex justify-center mb-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-600">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-charcoal text-brand-amber shadow-xs">
             <ShieldCheck className="h-6 w-6" />
           </div>
         </div>
-        <h1 className="text-2xl font-display font-bold text-slate-900">Create Account</h1>
-        <p className="text-slate-600 text-sm">Set up your workspace for media authenticity audits</p>
+        <h1 className="text-2xl font-display font-bold text-brand-text">Create Account</h1>
+        <p className="text-brand-subtle text-sm">Set up your workspace for media authenticity audits</p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-7 space-y-5 shadow-sm">
+      <div className="rounded-2xl border border-brand-border bg-brand-card p-7 space-y-5 shadow-sm">
         <form className="space-y-4" onSubmit={submit} noValidate>
           <Input
             label="Full Name"
@@ -96,9 +96,9 @@ export const Register = () => {
           </Button>
         </form>
 
-        <div className="border-t border-slate-200 pt-4 text-center text-sm text-slate-500">
+        <div className="border-t border-brand-border pt-4 text-center text-sm text-brand-muted">
           Already have an account?{' '}
-          <Link to="/login" className="text-indigo-600 hover:underline font-medium">
+          <Link to="/login" className="text-brand-primary hover:underline font-medium">
             Sign in
           </Link>
         </div>

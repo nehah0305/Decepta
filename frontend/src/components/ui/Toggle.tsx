@@ -10,15 +10,15 @@ interface ToggleProps {
 }
 
 export const Toggle = ({ label, checked, onChange }: ToggleProps) => (
-  <label className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 cursor-pointer">
-    <span className="text-sm text-slate-700">{label}</span>
+  <label className="flex items-center justify-between gap-4 rounded-xl border border-brand-border bg-brand-bg px-3.5 py-2.5 cursor-pointer">
+    <span className="text-sm text-brand-subtle">{label}</span>
     <button
       type="button"
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
       className={`relative h-6 w-11 rounded-full border transition-colors ${
-        checked ? 'border-indigo-600 bg-indigo-600' : 'border-slate-300 bg-slate-200'
+        checked ? 'border-brand-primary bg-brand-primary' : 'border-brand-border bg-brand-card2'
       }`}
     >
       <span

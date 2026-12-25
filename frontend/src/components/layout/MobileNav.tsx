@@ -12,15 +12,17 @@ export const MobileNav = () => {
   const [open, setOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
+    <header className="sticky top-0 z-30 border-b border-brand-border bg-brand-card/95 px-4 py-3 backdrop-blur lg:hidden">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-indigo-600" />
-          <p className="text-sm font-semibold tracking-tight text-slate-900">Decepta</p>
+          <div className="grid h-7 w-7 place-items-center rounded-lg bg-brand-charcoal">
+            <ShieldCheck className="h-4 w-4 text-brand-amber" />
+          </div>
+          <p className="text-sm font-semibold tracking-tight text-brand-text">Decepta</p>
         </div>
         <button
           type="button"
-          className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-700"
+          className="rounded-lg border border-brand-border bg-brand-bg p-2 text-brand-text"
           aria-label="Toggle navigation menu"
           onClick={() => setOpen((prev) => !prev)}
         >
@@ -36,7 +38,9 @@ export const MobileNav = () => {
               to={to}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
-                  isActive ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-slate-600 hover:bg-slate-100'
+                  isActive
+                    ? 'bg-brand-primary-soft text-brand-primary font-medium'
+                    : 'text-brand-subtle hover:bg-brand-card2/70'
                 }`
               }
               onClick={() => setOpen(false)}
