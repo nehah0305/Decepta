@@ -24,17 +24,18 @@ Provides:
 """
 
 import argparse
-import io
 import json
+import logging
 import os
 from pathlib import Path
-import re
 import subprocess
 import sys
 import tempfile
 import time
 import warnings
 from typing import Any, Dict, List, Optional
+
+logger = logging.getLogger("decepta.service")
 
 # Suppress sklearn convergence warnings from KernelSHAP
 warnings.filterwarnings("ignore", category=UserWarning)
@@ -53,7 +54,6 @@ if str(MODEL_DIR) not in sys.path:
 
 try:
     from src.inference.pipeline import AudioDeepfakePipeline, InferenceConfig
-    from src.inference.loader import load_acoustic_model
 except ImportError as err:
     raise ImportError(f"Failed to import audio deepfake pipeline from {AUDIO_PKG_DIR}: {err}") from err
 
@@ -333,7 +333,13 @@ def run_video_detection(file_path: str, file_name: Optional[str] = None) -> Dict
         tmp_audio_path = tmp_audio.name
 
     try:
-        cmd = ["ffmpeg", "-y", "-i", file_path, "-vn", "-acodec", "pcm_s16le", "-ar", "16000", "-ac", "1", tmp_audio_path]
+        from preprocessing.ffmpeg_utils import get_ffmpeg_path
+        ffmpeg_bin = get_ffmpeg_path()
+    except Exception:
+        ffmpeg_bin = "ffmpeg"
+
+    try:
+        cmd = [ffmpeg_bin, "-y", "-i", file_path, "-vn", "-acodec", "pcm_s16le", "-ar", "16000", "-ac", "1", tmp_audio_path]
         sub = subprocess.run(cmd, capture_output=True)
         if sub.returncode == 0 and os.path.exists(tmp_audio_path) and os.path.getsize(tmp_audio_path) > 1000:
             # Check if audio has sufficient active speech energy before evaluating voice synthesis
@@ -431,17 +437,26 @@ def run_video_detection(file_path: str, file_name: Optional[str] = None) -> Dict
 
     if not valid_faces:
         elapsed = round(time.time() - start_time, 2)
+        p_fake_audio: Optional[float] = None
+        if audio_res is not None and "raw" in audio_res:
+            p_fake_audio = float(audio_res["raw"].get("pFake", 0.5))
+        audio_only_fake = p_fake_audio is not None and p_fake_audio >= 0.50
+        if p_fake_audio is not None:
+            raw_conf = (p_fake_audio if audio_only_fake else 1.0 - p_fake_audio) * 100.0
+            audio_conf = max(51.0, min(99.9, round(raw_conf, 1)))
+        else:
+            audio_conf = 50.0
         return {
             "id": f"det-video-{int(time.time() * 1000):x}",
             "fileName": actual_name,
             "fileType": "video",
             "createdAt": time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime()),
             "status": "Completed",
-            "confidence": 50.0,
+            "confidence": audio_conf,
             "processingTime": elapsed,
             "modelVersion": "ResNet-50 Stage B + MTCNN Face Alignment",
-            "verdict": "GENUINE",
-            "result": "GENUINE (REAL)",
+            "verdict": "DEEPFAKE" if audio_only_fake else "GENUINE",
+            "result": "DEEPFAKE (FAKE)" if audio_only_fake else "GENUINE (REAL)",
             "segments": 0,
             "reasons": [
                 {
@@ -449,14 +464,22 @@ def run_video_detection(file_path: str, file_name: Optional[str] = None) -> Dict
                     "location": f"Sampled Video Frames ({total_frames} total frames analyzed)",
                     "description": "MTCNN facial detection pipeline could not identify a clear human face in the sampled frames. Please ensure the subject's face is oriented toward the camera and clearly visible.",
                     "severity": "Medium",
-                }
+                },
+                *([
+                    {
+                        "category": "Acoustic Phonation Synthesis",
+                        "location": "Embedded Audio Track (Acoustic Transformer)",
+                        "description": f"KernelSHAP indicates synthetic vocoder acoustic signatures (P(fake)={p_fake_audio:.2f}).",
+                        "severity": "High",
+                    }
+                ] if audio_only_fake and p_fake_audio is not None else []),
             ],
             "acousticShap": audio_res.get("acousticShap") if audio_res else None,
             "waveform": audio_res.get("waveform") if audio_res else None,
             "raw": {
-                "pFakeMultimodal": 0.5,
+                "pFakeMultimodal": round(p_fake_audio, 4) if p_fake_audio is not None else 0.5,
                 "pFakeVisual": 0.5,
-                "pFakeAudio": p_fake_audio if 'p_fake_audio' in locals() else None,
+                "pFakeAudio": round(p_fake_audio, 4) if p_fake_audio is not None else None,
                 "facesDetected": 0,
             },
         }
@@ -690,6 +713,7 @@ def run_video_detection(file_path: str, file_name: Optional[str] = None) -> Dict
 # ==============================================================================
 # HTTP / FastAPI Server Layer
 # ==============================================================================
+app: Optional[Any] = None
 try:
     from fastapi import FastAPI, File, UploadFile, HTTPException
     from fastapi.middleware.cors import CORSMiddleware
@@ -725,8 +749,20 @@ try:
         Input: Arguments: none.
         Output: The returned value, or side effects performed by the function.
         """
+        import torch
+
+        device_name = "cuda" if torch.cuda.is_available() else "cpu"
+        gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else None
+        visual_ckpt = MODEL_DIR / "checkpoints" / "dfd_resnet50_final_resnet50_stage_b_20261101_160316_epoch18.pt"
+
         return {
             "status": "ready",
+            "device": device_name,
+            "gpuName": gpu_name,
+            "checkpointsReady": {
+                "acoustic": MODEL_PATH.exists(),
+                "visual": visual_ckpt.exists(),
+            },
             "models": {
                 "visual": "ResNet-50 Stage B (95.03% ROC-AUC)",
                 "acoustic": "Acoustic Transformer (97.23% ROC-AUC)",
@@ -743,14 +779,15 @@ try:
         Input: Arguments: file.
         Output: The returned value, or side effects performed by the function.
         """
-        suffix = Path(file.filename).suffix or ".wav"
+        safe_name = file.filename or "upload.wav"
+        suffix = Path(safe_name).suffix or ".wav"
         with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
             tmp_path = tmp.name
             content = await file.read()
             tmp.write(content)
 
         try:
-            result = run_audio_detection(tmp_path, file_name=file.filename)
+            result = run_audio_detection(tmp_path, file_name=safe_name)
             return JSONResponse(content=result)
         except Exception as e:
             raise HTTPException(status_code=500, detail=str(e))
@@ -769,17 +806,18 @@ try:
         Input: Arguments: file.
         Output: The returned value, or side effects performed by the function.
         """
-        suffix = Path(file.filename).suffix or ".mp4"
+        safe_name = file.filename or "upload.mp4"
+        suffix = Path(safe_name).suffix or ".mp4"
         with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
             tmp_path = tmp.name
             content = await file.read()
             tmp.write(content)
 
         try:
-            result = run_video_detection(tmp_path, file_name=file.filename)
+            result = run_video_detection(tmp_path, file_name=safe_name)
             raw = result.get('raw', {})
             print(
-                f"[DETECT_VIDEO_LOG] Uploaded: '{file.filename}', Size: {len(content)} bytes -> "
+                f"[DETECT_VIDEO_LOG] Uploaded: '{safe_name}', Size: {len(content)} bytes -> "
                 f"Verdict: {result['verdict']} ({result['confidence']}%) | "
                 f"pFakeVisual: {raw.get('pFakeVisual')} | FakeFrac: {raw.get('fakeFrameFraction')} | Med: {raw.get('medianFrameProb')}",
                 flush=True
@@ -802,8 +840,8 @@ try:
         Input: Arguments: file.
         Output: The returned value, or side effects performed by the function.
         """
-        ext = Path(file.filename).suffix.lower()
-        if ext in (".mp4", ".mov", ".avi", ".webm", ".mkv"):
+        ext = Path(file.filename or "upload.wav").suffix.lower()
+        if ext in (".mp4", ".mov", ".avi", ".webm", ".mkv", ".m4v"):
             return await detect_video(file)
         return await detect_audio(file)
 

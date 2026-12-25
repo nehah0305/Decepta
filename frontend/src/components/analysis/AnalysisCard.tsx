@@ -1,78 +1,75 @@
 // What: This file implements the AnalysisCard module in frontend/src/components/analysis/AnalysisCard.tsx.
-// How: It defines the module logic, declarations, and integrations used by its callers.
-// Input: Imported values, function arguments, configuration, and runtime events supplied by callers.
-// Output: Exported values, returned results, rendered UI, or runtime side effects produced by this module.
+// How: Displays detailed verdict summary, telemetry, timeline, waveform, and benchmark ablation comparison.
+// Input: DetectionRecord analysis object.
+// Output: Complete forensic audit breakdown view.
 
+import { Activity, CheckCircle2, Clock, Cpu, Download, FileText, RefreshCw, Volume2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { formatDate } from '../../data/mockData'
 import type { DetectionRecord } from '../../types'
+import { downloadForensicReport } from '../../utils/reportGenerator'
 import { Badge } from '../ui/Badge'
-import { Card } from '../ui/Card'
 import { Button } from '../ui/Button'
-import { Download, FileText, Cpu, Clock, CheckCircle2, RefreshCw, Volume2, Activity } from 'lucide-react'
+import { Card } from '../ui/Card'
+import { AblationTable } from './AblationTable'
 import { ConfidenceScore } from './ConfidenceScore'
 import { DetectionTimeline } from './DetectionTimeline'
-import { MetricsCard } from './MetricsCard'
-import { AblationTable } from './AblationTable'
 import { ForensicReasonsCard } from './ForensicReasonsCard'
-import { downloadForensicReport } from '../../utils/reportGenerator'
-import { Link } from 'react-router-dom'
+import { MetricsCard } from './MetricsCard'
 
-/**
- * What: This interface defines the named behavior or data shape.
- * How: It processes the values supplied by callers according to its implementation.
- * Input: Declared parameters, props, imported values, or type members.
- * Output: The declared return value, rendered elements, exported value, or type contract.
- */
 interface AnalysisCardProps {
   analysis: DetectionRecord
 }
 
-/**
- * What: This function defines the named behavior or data shape.
- * How: It processes the values supplied by callers according to its implementation.
- * Input: Declared parameters, props, imported values, or type members.
- * Output: The declared return value, rendered elements, exported value, or type contract.
- */
 export const AnalysisCard = ({ analysis }: AnalysisCardProps) => {
-  /**
-   * What: This declaration defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
   const isAudio = analysis.fileType === 'audio'
+  const isFake = analysis.verdict === 'DEEPFAKE' || analysis.result.includes('FAKE')
+  const raw = analysis.raw
 
-  /**
-   * What: This declaration defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
   const timeline = isAudio
     ? [
-        { label: 'Audio Ingestion & Framing (16 kHz)', start: 0, end: 25, active: true },
-        { label: '68 Acoustic Descriptors (MFCCs & F0)', start: 25, end: 55, active: true },
-        { label: 'Acoustic Transformer Encoder', start: 55, end: 80, active: true },
-        { label: 'KernelSHAP Feature Attribution', start: 80, end: 100, active: true },
+        { label: 'Audio Framing (16 kHz)', start: 0, end: 25, active: true },
+        { label: '68 Acoustic Descriptors', start: 25, end: 55, active: true },
+        { label: 'Acoustic Transformer', start: 55, end: 80, active: true },
+        { label: 'KernelSHAP Audit', start: 80, end: 100, active: true },
       ]
     : [
-        { label: 'Initial Frame Decode', start: 0, end: 20, active: true },
-        { label: '2D FFT Spectral Scan', start: 20, end: 58, active: true },
-        { label: 'ResNet-50 Deep Pass', start: 58, end: 84, active: true },
-        { label: 'Anomaly Localization', start: 84, end: 100, active: true },
+        { label: 'Frame Sampling', start: 0, end: 20, active: true },
+        { label: 'MTCNN Face Align', start: 20, end: 55, active: true },
+        { label: 'ResNet-50 Dual Pass', start: 55, end: 85, active: true },
+        { label: 'Multimodal Decision', start: 85, end: 100, active: true },
       ]
 
-  /**
-   * What: This declaration defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
-  const isFake = analysis.verdict === 'DEEPFAKE' || analysis.result.includes('FAKE')
+  const telemetryItems: Array<{ label: string; value: string }> = []
+  if (raw) {
+    if (typeof raw.pFakeVisual === 'number') {
+      telemetryItems.push({ label: 'Visual P(Fake)', value: `${(raw.pFakeVisual * 100).toFixed(1)}%` })
+    }
+    if (typeof raw.pFakeAudio === 'number') {
+      telemetryItems.push({ label: 'Embedded Audio P(Fake)', value: `${(raw.pFakeAudio * 100).toFixed(1)}%` })
+    }
+    if (typeof raw.pFake === 'number') {
+      telemetryItems.push({ label: 'Acoustic P(Fake)', value: `${(raw.pFake * 100).toFixed(1)}%` })
+    }
+    if (typeof raw.fakeFrameFraction === 'number') {
+      telemetryItems.push({ label: 'Flagged Frame Share', value: `${(raw.fakeFrameFraction * 100).toFixed(1)}%` })
+    }
+    if (typeof raw.avgConsecutiveMse === 'number') {
+      telemetryItems.push({ label: 'Inter-Frame MSE', value: raw.avgConsecutiveMse.toFixed(1) })
+    }
+    if (raw.resolution) {
+      telemetryItems.push({ label: 'Resolution', value: raw.resolution })
+    }
+    if (typeof raw.bitrateKbps === 'number' && raw.bitrateKbps > 0) {
+      telemetryItems.push({ label: 'Est. Bitrate', value: `${raw.bitrateKbps.toFixed(0)} kbps` })
+    }
+    if (raw.decision) {
+      telemetryItems.push({ label: 'Decision Signal', value: raw.decision.toUpperCase() })
+    }
+  }
 
   return (
-    <div className="space-y-8">
-      {/* Classification Verdict & Detailed Forensic Anomaly Cards */}
+    <div className="space-y-6">
       <ForensicReasonsCard
         verdict={analysis.verdict}
         resultLabel={analysis.result}
@@ -82,28 +79,31 @@ export const AnalysisCard = ({ analysis }: AnalysisCardProps) => {
         acousticShap={analysis.acousticShap}
       />
 
-      {/* Main Forensic Analysis Record Card */}
-      <Card className="space-y-6 border border-brand-border/70 shadow-2xl p-6 sm:p-8">
-        {/* Record Header Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-brand-border/40 pb-5">
-          <div>
-            <p className="text-xs uppercase tracking-[0.18em] text-brand-muted font-bold">Audit Target Record</p>
-            <h2 className="mt-1 text-2xl font-orbitron font-bold text-brand-text">{analysis.fileName}</h2>
+      <Card className="space-y-6 p-6 sm:p-7">
+        {/* Record Header */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-brand-border pb-5">
+          <div className="min-w-0">
+            <p className="text-[11px] uppercase tracking-wider text-brand-muted font-semibold">
+              Audit Target Record
+            </p>
+            <h2 className="mt-1 text-xl font-display font-bold text-brand-text truncate">
+              {analysis.fileName}
+            </h2>
             <p className="mt-1 text-xs text-brand-subtle font-mono">
-              TYPE: {analysis.fileType.toUpperCase()} • ID: {analysis.id} • DATE: {formatDate(analysis.createdAt)}
+              {analysis.fileType.toUpperCase()} • {analysis.id} • {formatDate(analysis.createdAt)}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Badge
               label={
                 isFake
                   ? isAudio
-                    ? '🔴 SYNTHETIC VOICE (FAKE)'
-                    : '🔴 DEEPFAKE (FAKE)'
+                    ? 'Synthetic Voice'
+                    : 'Deepfake Detected'
                   : isAudio
-                  ? '🟢 GENUINE SPEECH (REAL)'
-                  : '🟢 GENUINE (REAL)'
+                  ? 'Genuine Speech'
+                  : 'Genuine Media'
               }
               tone={isFake ? 'error' : 'success'}
             />
@@ -111,35 +111,33 @@ export const AnalysisCard = ({ analysis }: AnalysisCardProps) => {
               variant="secondary"
               onClick={() => downloadForensicReport(analysis)}
               leftIcon={<Download className="h-4 w-4" />}
-              className="text-xs py-2 px-3.5 border-brand-border"
+              className="text-xs py-2 px-3.5"
             >
-              Export PDF Report
+              Export Report
             </Button>
             <Link to="/detect">
               <Button variant="ghost" leftIcon={<RefreshCw className="h-4 w-4" />} className="text-xs py-2 px-3">
-                Re-Scan
+                New Scan
               </Button>
             </Link>
           </div>
         </div>
 
         {/* Gauge + Metrics Grid */}
-        <div className="grid gap-6 grid-cols-1 lg:grid-cols-[240px_1fr] items-start">
-          {/* Gauge Box */}
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-brand-border bg-brand-card/50 p-6 space-y-3 shadow-inner">
-            <ConfidenceScore confidence={analysis.confidence} />
+        <div className="grid gap-6 grid-cols-1 lg:grid-cols-[210px_1fr] items-start">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-brand-border bg-brand-surface/80 p-5 space-y-2.5">
+            <ConfidenceScore confidence={analysis.confidence} isFake={isFake} />
             <div className="text-center space-y-0.5">
-              <p className="text-xs font-bold uppercase tracking-wider text-brand-bright">
-                {isFake ? 'High Artificial Variance' : 'High Organic Coherence'}
+              <p className="text-xs font-semibold text-brand-text">
+                {isFake ? 'Manipulation Signal' : 'Authentic Coherence'}
               </p>
               <p className="text-[11px] text-brand-muted">
-                {isAudio ? 'Acoustic Transformer Audit' : 'ResNet-50 Stage B Audit'}
+                {isAudio ? 'Acoustic Transformer' : 'Multimodal Pipeline'}
               </p>
             </div>
           </div>
 
-          {/* Metrics & Timeline Grid */}
-          <div className="space-y-6">
+          <div className="space-y-4">
             <div className="grid gap-3 grid-cols-2 md:grid-cols-4">
               <MetricsCard
                 label="Classification"
@@ -148,7 +146,7 @@ export const AnalysisCard = ({ analysis }: AnalysisCardProps) => {
               />
               <MetricsCard
                 label="Confidence"
-                value={`${analysis.confidence}%`}
+                value={`${analysis.confidence.toFixed(1)}%`}
                 icon={<CheckCircle2 className="h-4 w-4" />}
               />
               <MetricsCard
@@ -163,51 +161,63 @@ export const AnalysisCard = ({ analysis }: AnalysisCardProps) => {
               />
             </div>
 
-            {/* Timeline Box */}
-            <div className="rounded-2xl border border-brand-border bg-brand-card/40 p-5 space-y-3">
+            <div className="rounded-xl border border-brand-border bg-brand-surface/70 p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-xs uppercase tracking-wider text-brand-muted font-bold">
-                  Inference Scan Timeline
+                <p className="text-[11px] uppercase tracking-wider text-brand-muted font-semibold">
+                  Pipeline Execution Timeline
                 </p>
-                <span className="text-[11px] text-brand-bright font-mono font-semibold">100% Complete</span>
+                <span className="text-[11px] text-brand-bright font-mono">100% Complete</span>
               </div>
               <DetectionTimeline events={timeline} />
             </div>
           </div>
         </div>
 
-        {/* Waveform Visualization (for Audio Stream Audit) */}
-        {isAudio && analysis.waveform && analysis.waveform.peaks.length > 0 && (
-          <div className="rounded-2xl border border-brand-border bg-brand-card/40 p-5 space-y-3">
+        {/* File-Specific Telemetry Grid */}
+        {telemetryItems.length > 0 && (
+          <div className="rounded-xl border border-brand-border bg-brand-surface/70 p-4 space-y-3">
+            <p className="text-[11px] uppercase tracking-wider text-brand-muted font-semibold">
+              File-Specific Signal Telemetry
+            </p>
+            <div className="grid gap-2.5 grid-cols-2 sm:grid-cols-4">
+              {telemetryItems.map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-lg border border-brand-border bg-brand-card px-3 py-2"
+                >
+                  <p className="text-[10px] uppercase tracking-wider text-brand-muted">{item.label}</p>
+                  <p className="text-xs font-mono font-semibold text-brand-text mt-0.5">{item.value}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Waveform Visualization (when audio track or audio file is present) */}
+        {analysis.waveform && analysis.waveform.peaks.length > 0 && (
+          <div className="rounded-xl border border-brand-border bg-brand-surface/70 p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-cyan-400">
-                <Activity className="h-4 w-4" />
-                <span className="text-xs font-bold uppercase tracking-wider">
-                  Audio Energy Waveform & Amplitude Envelope
+              <div className="flex items-center gap-2 text-brand-text">
+                <Activity className="h-4 w-4 text-brand-bright" />
+                <span className="text-xs font-semibold uppercase tracking-wider">
+                  Audio Energy Envelope
                 </span>
               </div>
               <span className="text-xs font-mono text-brand-muted">
-                Duration: {analysis.waveform.durationSeconds.toFixed(2)}s • 16 kHz Mono
+                {analysis.waveform.durationSeconds.toFixed(2)}s • 16 kHz Mono
               </span>
             </div>
 
-            {/* Waveform Bar Spectrum */}
-            <div className="h-16 flex items-center justify-between gap-1 p-2 rounded-xl bg-brand-bg/80 border border-brand-border overflow-hidden">
-              {analysis.waveform.peaks.slice(0, 48).map((peak, idx) => {
-                /**
-                 * What: This declaration defines the named behavior or data shape.
-                 * How: It processes the values supplied by callers according to its implementation.
-                 * Input: Declared parameters, props, imported values, or type members.
-                 * Output: The declared return value, rendered elements, exported value, or type contract.
-                 */
+            <div className="h-16 flex items-center justify-between gap-1 p-2 rounded-xl bg-brand-bg border border-brand-border overflow-hidden">
+              {analysis.waveform.peaks.slice(0, 56).map((peak, idx) => {
                 const heightPct = Math.max(peak * 100, 10)
                 return (
                   <div
                     key={idx}
-                    className="flex-1 rounded-sm bg-gradient-to-t from-cyan-500/40 via-cyan-400 to-brand-bright transition-all"
+                    className="flex-1 rounded-sm bg-teal-400/75"
                     style={{ height: `${heightPct}%` }}
                     title={`Peak ${idx}: ${peak.toFixed(3)}`}
-                  ></div>
+                  />
                 )
               })}
             </div>
@@ -215,7 +225,6 @@ export const AnalysisCard = ({ analysis }: AnalysisCardProps) => {
         )}
       </Card>
 
-      {/* Visual & Multimodal Ablation Benchmark Matrix */}
       <AblationTable />
     </div>
   )

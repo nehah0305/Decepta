@@ -15,7 +15,20 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from torch.utils.tensorboard import SummaryWriter
+try:
+    from torch.utils.tensorboard import SummaryWriter
+except Exception:  # pragma: no cover - broken optional tensorboard/tensorflow runtime
+    SummaryWriter = None
+
+
+class _NullSummaryWriter:
+    """Fallback no-op TensorBoard writer when SummaryWriter is unavailable."""
+
+    def add_scalar(self, *args, **kwargs) -> None:
+        return None
+
+    def close(self) -> None:
+        return None
 
 
 class ExperimentLogger:
@@ -52,7 +65,13 @@ class ExperimentLogger:
             file_handler.setFormatter(fmt)
             self.logger.addHandler(file_handler)
 
-        self.writer = SummaryWriter(log_dir=str(self.log_dir / "tensorboard"))
+        if SummaryWriter is not None:
+            try:
+                self.writer = SummaryWriter(log_dir=str(self.log_dir / "tensorboard"))
+            except Exception:
+                self.writer = _NullSummaryWriter()
+        else:
+            self.writer = _NullSummaryWriter()
 
     def info(self, msg: str) -> None:
         """

@@ -1,50 +1,29 @@
 // What: This file implements the Button module in frontend/src/components/ui/Button.tsx.
-// How: It defines the module logic, declarations, and integrations used by its callers.
-// Input: Imported values, function arguments, configuration, and runtime events supplied by callers.
-// Output: Exported values, returned results, rendered UI, or runtime side effects produced by this module.
+// How: Provides restrained, high-contrast button variants with crisp hover/focus states.
+// Input: ButtonHTMLAttributes, variant, fullWidth, and optional leftIcon.
+// Output: Styled HTML button element.
 
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
-/**
- * What: This declaration defines the named behavior or data shape.
- * How: It processes the values supplied by callers according to its implementation.
- * Input: Declared parameters, props, imported values, or type members.
- * Output: The declared return value, rendered elements, exported value, or type contract.
- */
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
-/**
- * What: This interface defines the named behavior or data shape.
- * How: It processes the values supplied by callers according to its implementation.
- * Input: Declared parameters, props, imported values, or type members.
- * Output: The declared return value, rendered elements, exported value, or type contract.
- */
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant
   fullWidth?: boolean
   leftIcon?: ReactNode
 }
 
-/**
- * What: This declaration defines the named behavior or data shape.
- * How: It processes the values supplied by callers according to its implementation.
- * Input: Declared parameters, props, imported values, or type members.
- * Output: The declared return value, rendered elements, exported value, or type contract.
- */
 const variants: Record<Variant, string> = {
   primary:
-    'bg-gradient-to-r from-brand-primary to-brand-bright text-brand-bg shadow-[0_0_24px_rgba(80,214,209,0.35)] hover:brightness-110',
-  secondary: 'bg-brand-card2 text-brand-text border border-brand-border hover:bg-brand-card',
-  ghost: 'bg-transparent text-brand-subtle hover:bg-brand-card/60',
-  danger: 'bg-rose-500/20 text-rose-200 border border-rose-400/40 hover:bg-rose-500/30',
+    'bg-teal-600 text-white hover:bg-teal-500 border border-teal-500/40 shadow-sm',
+  secondary:
+    'bg-brand-card2 text-brand-text border border-brand-border hover:bg-white/[0.07] hover:border-white/15',
+  ghost:
+    'bg-transparent text-brand-subtle hover:bg-white/[0.05] hover:text-brand-text',
+  danger:
+    'bg-rose-500/15 text-rose-300 border border-rose-500/25 hover:bg-rose-500/25',
 }
 
-/**
- * What: This declaration defines the named behavior or data shape.
- * How: It processes the values supplied by callers according to its implementation.
- * Input: Declared parameters, props, imported values, or type members.
- * Output: The declared return value, rendered elements, exported value, or type contract.
- */
 export const Button = ({
   children,
   variant = 'primary',
@@ -54,7 +33,7 @@ export const Button = ({
   ...props
 }: ButtonProps) => (
   <button
-    className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
+    className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright/60 disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
     {...props}
   >
     {leftIcon}

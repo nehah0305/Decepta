@@ -1,34 +1,24 @@
 // What: This file implements the MetricsCard module in frontend/src/components/analysis/MetricsCard.tsx.
-// How: It defines the module logic, declarations, and integrations used by its callers.
-// Input: Imported values, function arguments, configuration, and runtime events supplied by callers.
-// Output: Exported values, returned results, rendered UI, or runtime side effects produced by this module.
+// How: Displays a clean single-metric tile with restrained borders and crisp alignment.
+// Input: label, value, and optional icon.
+// Output: Styled metric tile.
 
 import type { ReactNode } from 'react'
 
-/**
- * What: This interface defines the named behavior or data shape.
- * How: It processes the values supplied by callers according to its implementation.
- * Input: Declared parameters, props, imported values, or type members.
- * Output: The declared return value, rendered elements, exported value, or type contract.
- */
 interface MetricsCardProps {
   label: string
   value: string
   icon?: ReactNode
 }
 
-/**
- * What: This function defines the named behavior or data shape.
- * How: It processes the values supplied by callers according to its implementation.
- * Input: Declared parameters, props, imported values, or type members.
- * Output: The declared return value, rendered elements, exported value, or type contract.
- */
 export const MetricsCard = ({ label, value, icon }: MetricsCardProps) => (
-  <div className="rounded-2xl border border-brand-border bg-brand-card/60 p-4 hover:border-brand-bright/40 transition-colors space-y-1.5 backdrop-blur-sm">
-    <div className="flex items-center justify-between">
-      <p className="text-[11px] font-bold uppercase tracking-wider text-brand-muted">{label}</p>
-      {icon ? <span className="text-brand-bright">{icon}</span> : null}
+  <div className="rounded-xl border border-brand-border bg-brand-surface/80 p-3.5 space-y-1.5">
+    <div className="flex items-center justify-between gap-2">
+      <p className="text-[11px] font-medium uppercase tracking-wider text-brand-muted">{label}</p>
+      {icon ? <span className="text-brand-subtle">{icon}</span> : null}
     </div>
-    <p className="text-lg font-bold font-orbitron text-brand-text truncate">{value}</p>
+    <p className="text-base font-semibold text-brand-text truncate" title={value}>
+      {value}
+    </p>
   </div>
 )

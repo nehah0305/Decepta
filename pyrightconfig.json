@@ -1,0 +1,56 @@
+{
+  "pythonVersion": "3.10",
+  "typeCheckingMode": "basic",
+  "include": [
+    "backend",
+    "audio/audio-deepfake-detect",
+    "audio/deepfake-detect",
+    "audio/ai-voice-detect"
+  ],
+  "exclude": [
+    "**/node_modules",
+    "**/__pycache__",
+    "backend/Datasets/raw",
+    "backend/Datasets/preprocessed",
+    "frontend"
+  ],
+  "extraPaths": [
+    "backend",
+    "backend/model",
+    "audio/audio-deepfake-detect"
+  ],
+  "executionEnvironments": [
+    {
+      "root": "backend/model",
+      "extraPaths": [
+        "backend/model"
+      ]
+    },
+    {
+      "root": "backend",
+      "extraPaths": [
+        "backend",
+        "backend/model",
+        "audio/audio-deepfake-detect"
+      ]
+    },
+    {
+      "root": "audio/audio-deepfake-detect",
+      "extraPaths": [
+        "audio/audio-deepfake-detect"
+      ]
+    },
+    {
+      "root": "audio/deepfake-detect",
+      "extraPaths": [
+        "audio/deepfake-detect"
+      ]
+    },
+    {
+      "root": "audio/ai-voice-detect",
+      "extraPaths": [
+        "audio/ai-voice-detect"
+      ]
+    }
+  ]
+}

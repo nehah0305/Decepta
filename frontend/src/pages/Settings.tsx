@@ -1,53 +1,27 @@
 // What: This file implements the Settings module in frontend/src/pages/Settings.tsx.
-// How: It defines the module logic, declarations, and integrations used by its callers.
-// Input: Imported values, function arguments, configuration, and runtime events supplied by callers.
-// Output: Exported values, returned results, rendered UI, or runtime side effects produced by this module.
+// How: Manages workspace preferences, live backend health diagnostics, and local audit archive export/reset.
+// Input: Stored settings from localStorage and user actions.
+// Output: Interactive settings and diagnostics page.
 
 import { useState } from 'react'
+import { Activity, Bell, Download, Monitor, Save, Shield, Sliders, Trash2 } from 'lucide-react'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { Toggle } from '../components/ui/Toggle'
 import { DEFAULT_SETTINGS, STORAGE_KEYS, getSafeStorageItem } from '../data/mockData'
+import { useDetection } from '../hooks/useDetection'
 import { useToast } from '../hooks/useToast'
 import type { SettingsState } from '../types'
-import { Sparkles, Save, Sliders, Bell, Shield, Monitor } from 'lucide-react'
 
-/**
- * What: This function defines the named behavior or data shape.
- * How: It processes the values supplied by callers according to its implementation.
- * Input: Declared parameters, props, imported values, or type members.
- * Output: The declared return value, rendered elements, exported value, or type contract.
- */
 export const Settings = () => {
-  /**
-   * What: This declaration defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
   const { showToast } = useToast()
-  /**
-   * What: This declaration defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
+  const { detections, clearDetections } = useDetection()
   const [saving, setSaving] = useState(false)
+  const [healthText, setHealthText] = useState<string | null>(null)
+  const [checkingHealth, setCheckingHealth] = useState(false)
 
-  /**
-   * What: This function defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
   const [settings, setSettings] = useState<SettingsState>(() => {
     try {
-      /**
-       * What: This declaration defines the named behavior or data shape.
-       * How: It processes the values supplied by callers according to its implementation.
-       * Input: Declared parameters, props, imported values, or type members.
-       * Output: The declared return value, rendered elements, exported value, or type contract.
-       */
       const stored = getSafeStorageItem('settings')
       if (stored) {
         return JSON.parse(stored) as SettingsState
@@ -58,73 +32,100 @@ export const Settings = () => {
     return DEFAULT_SETTINGS
   })
 
-  /**
-   * What: This function defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
   const save = async () => {
     setSaving(true)
-    await new Promise((resolve) => window.setTimeout(resolve, 600))
+    await new Promise((resolve) => window.setTimeout(resolve, 250))
     try {
       localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings))
     } catch {
       // ignore
     }
     setSaving(false)
-    showToast({ title: 'System settings updated', variant: 'success' })
+    showToast({ title: 'Preferences saved', variant: 'success' })
+  }
+
+  const checkBackend = async () => {
+    setCheckingHealth(true)
+    try {
+      const res = await fetch('/api/health')
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const data = await res.json()
+      const ckpts = data?.checkpointsReady
+      setHealthText(
+        `Online (${(data?.device || 'cpu').toUpperCase()}) • Visual ckpt: ${
+          ckpts?.visual ? 'Ready' : 'Missing'
+        } • Acoustic ckpt: ${ckpts?.acoustic ? 'Ready' : 'Missing'}`,
+      )
+      showToast({ title: 'Backend connection verified', variant: 'success' })
+    } catch {
+      setHealthText('Backend unreachable on /api/health (offline demo fallback active).')
+      showToast({ title: 'Backend offline', description: 'Start the FastAPI service on port 8000.', variant: 'info' })
+    } finally {
+      setCheckingHealth(false)
+    }
+  }
+
+  const exportHistoryJson = () => {
+    const blob = new Blob([JSON.stringify(detections, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `decepta_audit_archive_${new Date().toISOString().slice(0, 10)}.json`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.setTimeout(() => URL.revokeObjectURL(url), 5000)
+    showToast({ title: 'Audit archive exported', variant: 'success' })
   }
 
   return (
-    <div className="space-y-8 animate-fade-in">
-      {/* Header */}
-      <header className="space-y-2">
-        <div className="inline-flex items-center gap-2 rounded-full glass-effect-sm px-4 py-2 text-xs uppercase tracking-widest text-brand-bright font-semibold">
-          <Sparkles className="h-4 w-4" />
-          <span>System Control & Preferences</span>
-        </div>
-        <h1 className="text-4xl font-orbitron font-bold gradient-text">Settings</h1>
-        <p className="text-brand-subtle text-lg">Configure your detection parameters, threshold triggers, and UI theme.</p>
+    <div className="space-y-6 animate-fade-in">
+      <header className="space-y-1.5">
+        <p className="text-xs font-semibold uppercase tracking-wider text-brand-bright">
+          System Control &amp; Preferences
+        </p>
+        <h1 className="text-2xl sm:text-3xl font-display font-bold text-brand-text">Settings</h1>
+        <p className="text-sm text-brand-subtle">
+          Configure detection defaults, diagnostics, and local audit data.
+        </p>
       </header>
 
-      {/* Settings Grid */}
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid gap-5 xl:grid-cols-2">
         {/* General Settings */}
-        <div className="glass-effect rounded-3xl p-8 space-y-6 border border-brand-border/60 shadow-xl">
-          <div className="flex items-center gap-3 border-b border-brand-border/40 pb-4">
-            <div className="p-2.5 rounded-xl bg-brand-bright/15 text-brand-bright">
-              <Monitor className="h-6 w-6" />
+        <div className="rounded-2xl border border-brand-border bg-brand-card p-6 space-y-5">
+          <div className="flex items-center gap-3 border-b border-brand-border pb-4">
+            <div className="p-2 rounded-xl bg-brand-surface border border-brand-border text-brand-bright">
+              <Monitor className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-2xl font-bold text-brand-text font-orbitron">Interface & Branding</h2>
-              <p className="text-sm text-brand-subtle">General application preferences</p>
+              <h2 className="text-base font-display font-semibold text-brand-text">Interface &amp; Locale</h2>
+              <p className="text-xs text-brand-muted">General workspace preferences</p>
             </div>
           </div>
-          
+
           <div className="space-y-4">
             <Input
-              label="Application Name"
+              label="Workspace Label"
               value={settings.appName}
               onChange={(event) => setSettings((prev) => ({ ...prev, appName: event.target.value }))}
             />
-            <label className="space-y-2 block">
-              <span className="text-sm font-semibold text-brand-text">Theme Mode</span>
+            <label className="space-y-1.5 block">
+              <span className="text-sm text-brand-subtle">Appearance</span>
               <select
-                className="w-full rounded-xl border border-brand-border bg-brand-card/60 px-4 py-3 text-base text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright transition-all font-medium"
+                className="w-full rounded-xl border border-brand-border bg-brand-card2/70 px-3.5 py-2.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright"
                 value={settings.theme}
                 onChange={(event) =>
                   setSettings((prev) => ({ ...prev, theme: event.target.value as SettingsState['theme'] }))
                 }
               >
-                <option value="dark">Cyber Dark Mode (Default)</option>
+                <option value="dark">Forensic Slate Dark</option>
                 <option value="system">System Default</option>
               </select>
             </label>
-            <label className="space-y-2 block">
-              <span className="text-sm font-semibold text-brand-text">Language</span>
+            <label className="space-y-1.5 block">
+              <span className="text-sm text-brand-subtle">Language</span>
               <select
-                className="w-full rounded-xl border border-brand-border bg-brand-card/60 px-4 py-3 text-base text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright transition-all font-medium"
+                className="w-full rounded-xl border border-brand-border bg-brand-card2/70 px-3.5 py-2.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright"
                 value={settings.language}
                 onChange={(event) =>
                   setSettings((prev) => ({ ...prev, language: event.target.value as SettingsState['language'] }))
@@ -139,22 +140,22 @@ export const Settings = () => {
         </div>
 
         {/* Detection Settings */}
-        <div className="glass-effect rounded-3xl p-8 space-y-6 border border-brand-border/60 shadow-xl">
-          <div className="flex items-center gap-3 border-b border-brand-border/40 pb-4">
-            <div className="p-2.5 rounded-xl bg-brand-bright/15 text-brand-bright">
-              <Sliders className="h-6 w-6" />
+        <div className="rounded-2xl border border-brand-border bg-brand-card p-6 space-y-5">
+          <div className="flex items-center gap-3 border-b border-brand-border pb-4">
+            <div className="p-2 rounded-xl bg-brand-surface border border-brand-border text-brand-bright">
+              <Sliders className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-2xl font-bold text-brand-text font-orbitron">AI Detection Engine</h2>
-              <p className="text-sm text-brand-subtle">Precision and model threshold tuning</p>
+              <h2 className="text-base font-display font-semibold text-brand-text">Detection Pipeline</h2>
+              <p className="text-xs text-brand-muted">Default modality and sensitivity parameters</p>
             </div>
           </div>
-          
+
           <div className="space-y-4">
-            <label className="space-y-2 block">
-              <span className="text-sm font-semibold text-brand-text">Default Detection Domain</span>
+            <label className="space-y-1.5 block">
+              <span className="text-sm text-brand-subtle">Default Analyzer Tab</span>
               <select
-                className="w-full rounded-xl border border-brand-border bg-brand-card/60 px-4 py-3 text-base text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright transition-all font-medium"
+                className="w-full rounded-xl border border-brand-border bg-brand-card2/70 px-3.5 py-2.5 text-sm text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright"
                 value={settings.defaultDetectionType}
                 onChange={(event) =>
                   setSettings((prev) => ({
@@ -163,15 +164,15 @@ export const Settings = () => {
                   }))
                 }
               >
-                <option value="video">Video Clips (ResNet-50 Fine-Tuned)</option>
-                <option value="audio">Audio Streams (Spectrogram Audit)</option>
+                <option value="video">Video Clips (ResNet-50 + Acoustic)</option>
+                <option value="audio">Audio Streams (Acoustic Transformer)</option>
               </select>
             </label>
             <Input
-              label="Confidence Sensitivity Threshold (%)"
+              label="Confidence Alert Threshold (%)"
               type="number"
-              min={0}
-              max={100}
+              min={50}
+              max={99}
               value={String(settings.confidenceThreshold)}
               onChange={(event) =>
                 setSettings((prev) => ({ ...prev, confidenceThreshold: Number(event.target.value) }))
@@ -185,57 +186,92 @@ export const Settings = () => {
           </div>
         </div>
 
-        {/* Notifications */}
-        <div className="glass-effect rounded-3xl p-8 space-y-6 border border-brand-border/60 shadow-xl">
-          <div className="flex items-center gap-3 border-b border-brand-border/40 pb-4">
-            <div className="p-2.5 rounded-xl bg-brand-bright/15 text-brand-bright">
-              <Bell className="h-6 w-6" />
+        {/* Audit Alerts */}
+        <div className="rounded-2xl border border-brand-border bg-brand-card p-6 space-y-5">
+          <div className="flex items-center gap-3 border-b border-brand-border pb-4">
+            <div className="p-2 rounded-xl bg-brand-surface border border-brand-border text-brand-bright">
+              <Bell className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-2xl font-bold text-brand-text font-orbitron">Audit Alerts</h2>
-              <p className="text-sm text-brand-subtle">Notification preferences & webhooks</p>
+              <h2 className="text-base font-display font-semibold text-brand-text">Notifications</h2>
+              <p className="text-xs text-brand-muted">Scan completion and reporting alerts</p>
             </div>
           </div>
-          
-          <div className="space-y-4">
+
+          <div className="space-y-3">
             <Toggle
-              label="Email Forensic Reports"
+              label="Email Forensic Summaries"
               checked={settings.emailNotifications}
               onChange={(checked) => setSettings((prev) => ({ ...prev, emailNotifications: checked }))}
             />
             <Toggle
-              label="High-Risk Deepfake Alert Sound"
+              label="Completion Toast Alerts"
               checked={settings.completionNotifications}
               onChange={(checked) => setSettings((prev) => ({ ...prev, completionNotifications: checked }))}
             />
           </div>
         </div>
 
-        {/* Security */}
-        <div className="glass-effect rounded-3xl p-8 space-y-6 border border-brand-border/60 shadow-xl">
-          <div className="flex items-center gap-3 border-b border-brand-border/40 pb-4">
-            <div className="p-2.5 rounded-xl bg-brand-bright/15 text-brand-bright">
-              <Shield className="h-6 w-6" />
+        {/* Service Diagnostics & Archive */}
+        <div className="rounded-2xl border border-brand-border bg-brand-card p-6 space-y-5">
+          <div className="flex items-center gap-3 border-b border-brand-border pb-4">
+            <div className="p-2 rounded-xl bg-brand-surface border border-brand-border text-brand-bright">
+              <Shield className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-2xl font-bold text-brand-text font-orbitron">Security & Access</h2>
-              <p className="text-sm text-brand-subtle">Session keys and access credentials</p>
+              <h2 className="text-base font-display font-semibold text-brand-text">
+                Service Diagnostics &amp; Data
+              </h2>
+              <p className="text-xs text-brand-muted">Verify inference backend and manage session storage</p>
             </div>
           </div>
-          
-          <div className="space-y-4">
-            <Input label="Master Password" type="password" placeholder="••••••••" />
-            <Button variant="secondary" fullWidth className="py-3 font-semibold border-brand-border">
-              Manage Active API Keys & Sessions
+
+          <div className="space-y-3">
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              onClick={checkBackend}
+              disabled={checkingHealth}
+              leftIcon={<Activity className="h-4 w-4" />}
+            >
+              {checkingHealth ? 'Checking Backend...' : 'Test Inference API Health'}
             </Button>
+
+            {healthText ? (
+              <p className="rounded-xl border border-brand-border bg-brand-surface px-3.5 py-2.5 text-xs font-mono text-brand-subtle">
+                {healthText}
+              </p>
+            ) : null}
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={exportHistoryJson}
+                leftIcon={<Download className="h-4 w-4" />}
+              >
+                Export JSON ({detections.length})
+              </Button>
+              <Button
+                type="button"
+                variant="danger"
+                onClick={() => {
+                  clearDetections()
+                  showToast({ title: 'Audit history cleared', variant: 'info' })
+                }}
+                leftIcon={<Trash2 className="h-4 w-4" />}
+              >
+                Clear History
+              </Button>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Save Action */}
-      <div className="flex justify-end pt-4">
-        <Button type="button" onClick={save} disabled={saving} className="glow-effect px-8 py-3.5 font-bold text-base rounded-2xl" leftIcon={<Save className="h-5 w-5" />}>
-          {saving ? 'Saving Preferences...' : 'Save All Preferences'}
+      <div className="flex justify-end pt-2">
+        <Button type="button" onClick={save} disabled={saving} leftIcon={<Save className="h-4 w-4" />}>
+          {saving ? 'Saving...' : 'Save Preferences'}
         </Button>
       </div>
     </div>

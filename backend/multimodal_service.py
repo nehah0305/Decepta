@@ -20,5 +20,7 @@ if str(backend_dir) not in sys.path:
 
 from deepfake_detection_service import app, main, run_video_detection, run_audio_detection
 
+__all__ = ["app", "main", "run_video_detection", "run_audio_detection"]
+
 if __name__ == "__main__":
     main()

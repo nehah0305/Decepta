@@ -1,276 +1,221 @@
 // What: This file implements the Models module in frontend/src/pages/Models.tsx.
-// How: It defines the module logic, declarations, and integrations used by its callers.
-// Input: Imported values, function arguments, configuration, and runtime events supplied by callers.
-// Output: Exported values, returned results, rendered UI, or runtime side effects produced by this module.
+// How: Presents trained model specs, interactive domain representation explorer, ablation matrix, and dataset details.
+// Input: Selected feature tab state.
+// Output: Model explorer and research benchmarks view.
 
 import { useState } from 'react'
-import { Sparkles, Activity, Database, Volume2, Video } from 'lucide-react'
-import { Badge } from '../components/ui/Badge'
+import { Activity, Database, Video, Volume2 } from 'lucide-react'
 import { AblationTable } from '../components/analysis/AblationTable'
+import { Badge } from '../components/ui/Badge'
 
-/**
- * What: This function defines the named behavior or data shape.
- * How: It processes the values supplied by callers according to its implementation.
- * Input: Declared parameters, props, imported values, or type members.
- * Output: The declared return value, rendered elements, exported value, or type contract.
- */
 export const Models = () => {
-  /**
-   * What: This declaration defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
   const [activeTab, setActiveTab] = useState<'spatial' | 'fft' | 'temporal' | 'acoustic'>('spatial')
 
   return (
-    <div className="space-y-8 animate-fade-in">
-      {/* Header */}
-      <header className="space-y-2">
-        <div className="inline-flex items-center gap-2 rounded-full glass-effect-sm px-4 py-2 text-xs uppercase tracking-widest text-brand-bright font-semibold">
-          <Sparkles className="h-4 w-4" />
-          <span>Research & Multi-Branch Benchmarks</span>
-        </div>
-        <h1 className="text-4xl font-orbitron font-bold gradient-text">Model Architecture Explorer</h1>
-        <p className="text-brand-subtle text-lg">
-          Inspect trained model weights, ablation benchmarks, dataset coverage, and feature representation maps.
+    <div className="space-y-6 animate-fade-in">
+      <header className="space-y-1.5">
+        <p className="text-xs font-semibold uppercase tracking-wider text-brand-bright">
+          Research &amp; Multi-Branch Benchmarks
+        </p>
+        <h1 className="text-2xl sm:text-3xl font-display font-bold text-brand-text">
+          Model Architecture Explorer
+        </h1>
+        <p className="text-sm text-brand-subtle">
+          Inspect active model architectures, ablation benchmarks, dataset coverage, and domain signals.
         </p>
       </header>
 
-      {/* Dual Champion Model Banners Grid */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Visual Champion Model */}
-        <div className="glass-effect rounded-3xl p-7 border border-brand-bright/40 bg-gradient-to-br from-brand-surface via-brand-card to-brand-surface space-y-5 shadow-2xl relative overflow-hidden flex flex-col justify-between">
-          <div className="space-y-3 relative z-10">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-brand-bright/15 border border-brand-bright/30 text-brand-bright text-xs font-bold uppercase tracking-widest">
-                <Video className="h-3.5 w-3.5" /> Visual Champion
+      {/* Dual Model Specs Grid */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div className="rounded-2xl border border-brand-border bg-brand-card p-6 space-y-5 flex flex-col justify-between">
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-surface border border-brand-border text-brand-bright text-xs font-medium">
+                <Video className="h-3.5 w-3.5" /> Visual Branch
               </span>
               <span className="text-xs font-mono text-brand-muted">DFD 30 Epochs</span>
             </div>
-            <h2 className="text-2xl font-orbitron font-bold text-brand-text">
-              ResNet-50 Stage B (Visual)
+            <h2 className="text-xl font-display font-bold text-brand-text">
+              ResNet-50 Stage B (Dual-Checkpoint)
             </h2>
             <p className="text-brand-subtle text-xs leading-relaxed">
-              Fine-tuned deep convolutional layers (layer3 + layer4) across 30 epochs on 2,917 DeepFakeDetection (DFD) video clips. Pretrained ImageNet representations isolate face boundary blending warping and facial seam discontinuities.
+              Combines a high-specificity Epoch 18 anchor (98.08% validation specificity) with an Epoch 21 latent face-swap detector and inter-frame MSE verification across MTCNN-aligned crops.
             </p>
           </div>
 
-          <div className="space-y-4 pt-2">
-            <div className="grid grid-cols-4 gap-2 text-center">
-              <div className="glass-effect-sm rounded-xl p-2.5 border border-brand-border">
-                <p className="text-[10px] uppercase font-bold text-brand-muted">ROC-AUC</p>
-                <p className="text-lg font-bold font-orbitron text-brand-bright">95.03%</p>
-              </div>
-              <div className="glass-effect-sm rounded-xl p-2.5 border border-brand-border">
-                <p className="text-[10px] uppercase font-bold text-brand-muted">Precision</p>
-                <p className="text-lg font-bold font-orbitron text-brand-text">99.7%</p>
-              </div>
-              <div className="glass-effect-sm rounded-xl p-2.5 border border-brand-border">
-                <p className="text-[10px] uppercase font-bold text-brand-muted">F1-Score</p>
-                <p className="text-lg font-bold font-orbitron text-purple-400">94.2%</p>
-              </div>
-              <div className="glass-effect-sm rounded-xl p-2.5 border border-brand-border">
-                <p className="text-[10px] uppercase font-bold text-brand-muted">Params</p>
-                <p className="text-lg font-bold font-orbitron text-brand-text">23.5M</p>
-              </div>
+          <div className="grid grid-cols-4 gap-2 text-center">
+            <div className="rounded-xl bg-brand-surface p-2.5 border border-brand-border">
+              <p className="text-[10px] uppercase font-medium text-brand-muted">ROC-AUC</p>
+              <p className="text-base font-mono font-bold text-brand-bright">95.03%</p>
+            </div>
+            <div className="rounded-xl bg-brand-surface p-2.5 border border-brand-border">
+              <p className="text-[10px] uppercase font-medium text-brand-muted">Precision</p>
+              <p className="text-base font-mono font-bold text-brand-text">99.7%</p>
+            </div>
+            <div className="rounded-xl bg-brand-surface p-2.5 border border-brand-border">
+              <p className="text-[10px] uppercase font-medium text-brand-muted">F1-Score</p>
+              <p className="text-base font-mono font-bold text-brand-text">94.2%</p>
+            </div>
+            <div className="rounded-xl bg-brand-surface p-2.5 border border-brand-border">
+              <p className="text-[10px] uppercase font-medium text-brand-muted">Params</p>
+              <p className="text-base font-mono font-bold text-brand-text">23.5M</p>
             </div>
           </div>
         </div>
 
-        {/* Audio Champion Model */}
-        <div className="glass-effect rounded-3xl p-7 border border-cyan-500/40 bg-gradient-to-br from-brand-surface via-brand-card to-brand-surface space-y-5 shadow-2xl relative overflow-hidden flex flex-col justify-between">
-          <div className="space-y-3 relative z-10">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-bold uppercase tracking-widest">
-                <Volume2 className="h-3.5 w-3.5" /> Audio Champion
+        <div className="rounded-2xl border border-brand-border bg-brand-card p-6 space-y-5 flex flex-col justify-between">
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-surface border border-brand-border text-brand-bright text-xs font-medium">
+                <Volume2 className="h-3.5 w-3.5" /> Audio Branch
               </span>
               <span className="text-xs font-mono text-brand-muted">LAV-DF Test Split</span>
             </div>
-            <h2 className="text-2xl font-orbitron font-bold text-brand-text">
+            <h2 className="text-xl font-display font-bold text-brand-text">
               Acoustic Transformer (Audio)
             </h2>
             <p className="text-brand-subtle text-xs leading-relaxed">
-              Trained 2-layer Transformer encoder with attention pooling over 68 human-interpretable acoustic descriptors (20 MFCCs, Δ, Δ², F0 pitch, spectral rolloff, ZCR, energy) from <code className="text-cyan-300">audio/audio-deepfake-detect</code>.
+              2-layer Transformer encoder with attention pooling over 68 acoustic descriptors (20 MFCCs, deltas, double-deltas, F0 pitch, spectral rolloff, ZCR, and energy) with KernelSHAP attribution.
             </p>
           </div>
 
-          <div className="space-y-4 pt-2">
-            <div className="grid grid-cols-4 gap-2 text-center">
-              <div className="glass-effect-sm rounded-xl p-2.5 border border-brand-border">
-                <p className="text-[10px] uppercase font-bold text-brand-muted">ROC-AUC</p>
-                <p className="text-lg font-bold font-orbitron text-cyan-400">97.23%</p>
-              </div>
-              <div className="glass-effect-sm rounded-xl p-2.5 border border-brand-border">
-                <p className="text-[10px] uppercase font-bold text-brand-muted">Precision</p>
-                <p className="text-lg font-bold font-orbitron text-brand-text">97.2%</p>
-              </div>
-              <div className="glass-effect-sm rounded-xl p-2.5 border border-brand-border">
-                <p className="text-[10px] uppercase font-bold text-brand-muted">Accuracy</p>
-                <p className="text-lg font-bold font-orbitron text-emerald-400">91.4%</p>
-              </div>
-              <div className="glass-effect-sm rounded-xl p-2.5 border border-brand-border">
-                <p className="text-[10px] uppercase font-bold text-brand-muted">Params</p>
-                <p className="text-lg font-bold font-orbitron text-brand-text">286K</p>
-              </div>
+          <div className="grid grid-cols-4 gap-2 text-center">
+            <div className="rounded-xl bg-brand-surface p-2.5 border border-brand-border">
+              <p className="text-[10px] uppercase font-medium text-brand-muted">ROC-AUC</p>
+              <p className="text-base font-mono font-bold text-brand-bright">97.23%</p>
+            </div>
+            <div className="rounded-xl bg-brand-surface p-2.5 border border-brand-border">
+              <p className="text-[10px] uppercase font-medium text-brand-muted">Precision</p>
+              <p className="text-base font-mono font-bold text-brand-text">97.2%</p>
+            </div>
+            <div className="rounded-xl bg-brand-surface p-2.5 border border-brand-border">
+              <p className="text-[10px] uppercase font-medium text-brand-muted">Accuracy</p>
+              <p className="text-base font-mono font-bold text-brand-text">91.4%</p>
+            </div>
+            <div className="rounded-xl bg-brand-surface p-2.5 border border-brand-border">
+              <p className="text-[10px] uppercase font-medium text-brand-muted">Params</p>
+              <p className="text-base font-mono font-bold text-brand-text">286K</p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Feature Map Visualizer Simulator */}
-      <div className="glass-effect rounded-3xl p-8 space-y-6 border border-brand-border/70 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-brand-border/50 pb-4">
+      {/* Representation Explorer */}
+      <div className="rounded-2xl border border-brand-border bg-brand-card p-6 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-brand-border pb-4">
           <div>
-            <h3 className="text-2xl font-orbitron font-bold text-brand-text">Feature Representation Explorer</h3>
-            <p className="text-sm text-brand-subtle">Compare domain feature activations across modalities.</p>
+            <h3 className="text-lg font-display font-bold text-brand-text">Feature Representation Explorer</h3>
+            <p className="text-xs text-brand-subtle">Inspect how each forensic domain isolates manipulation signals.</p>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-brand-card/60 p-1.5 rounded-2xl border border-brand-border flex-wrap">
-            <button
-              type="button"
-              onClick={() => setActiveTab('spatial')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                activeTab === 'spatial'
-                  ? 'bg-brand-bright text-brand-bg shadow-md'
-                  : 'text-brand-subtle hover:text-brand-text'
-              }`}
-            >
-              Spatial Grad-CAM
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('fft')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                activeTab === 'fft'
-                  ? 'bg-brand-bright text-brand-bg shadow-md'
-                  : 'text-brand-subtle hover:text-brand-text'
-              }`}
-            >
-              2D FFT Spectrum
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('temporal')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                activeTab === 'temporal'
-                  ? 'bg-brand-bright text-brand-bg shadow-md'
-                  : 'text-brand-subtle hover:text-brand-text'
-              }`}
-            >
-              Temporal Motion
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('acoustic')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                activeTab === 'acoustic'
-                  ? 'bg-cyan-400 text-brand-bg shadow-md'
-                  : 'text-brand-subtle hover:text-brand-text'
-              }`}
-            >
-              Acoustic SHAP
-            </button>
+          <div className="inline-flex items-center gap-1 bg-brand-surface p-1 rounded-xl border border-brand-border flex-wrap">
+            {(
+              [
+                ['spatial', 'Spatial RGB'],
+                ['fft', '2D FFT Spectrum'],
+                ['temporal', 'Temporal Motion'],
+                ['acoustic', 'Acoustic SHAP'],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActiveTab(id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                  activeTab === id
+                    ? 'bg-brand-card2 text-brand-text border border-white/10'
+                    : 'text-brand-subtle hover:text-brand-text border border-transparent'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Simulator Preview Box */}
         <div className="grid gap-6 md:grid-cols-2 items-center">
-          <div className="space-y-4">
+          <div className="space-y-3.5">
             <Badge
               label={
                 activeTab === 'spatial'
-                  ? 'RGB Spatial Grad-CAM Overlay'
+                  ? 'RGB Spatial Boundary Analysis'
                   : activeTab === 'fft'
-                  ? '2D FFT Log-Magnitude Frequency Plane'
+                  ? '2D FFT Log-Magnitude Plane'
                   : activeTab === 'temporal'
-                  ? 'Inter-Frame Temporal Variance Map'
-                  : 'KernelSHAP Acoustic Descriptor Attribution'
+                  ? 'Inter-Frame Variance Tracking'
+                  : 'KernelSHAP Acoustic Attribution'
               }
-              tone="neutral"
             />
-            <h4 className="text-xl font-bold text-brand-text font-orbitron">
-              {activeTab === 'spatial' && 'Edge & Facial Contour Gradient Heatmap'}
-              {activeTab === 'fft' && 'High-Frequency Neural Upsampling Grid Artifacts'}
-              {activeTab === 'temporal' && 'Temporal Frame-to-Frame Jitter Vector Field'}
-              {activeTab === 'acoustic' && '68-Descriptor Acoustic Cepstral & Formant SHAP'}
+            <h4 className="text-lg font-display font-semibold text-brand-text">
+              {activeTab === 'spatial' && 'Edge & Facial Contour Gradient Inspection'}
+              {activeTab === 'fft' && 'High-Frequency Neural Upsampling Artifacts'}
+              {activeTab === 'temporal' && 'Temporal Frame-to-Frame Morphing & Jitter'}
+              {activeTab === 'acoustic' && '68-Descriptor Cepstral & Formant Attribution'}
             </h4>
             <p className="text-sm text-brand-subtle leading-relaxed">
               {activeTab === 'spatial' &&
-                'Highlights localized spatial gradient anomalies where face-swapping algorithms blend synthetic inner face regions with original neck and hairline borders.'}
+                'Isolates localized spatial discontinuities where face-swapping generators blend synthetic facial textures with original neck and hairline regions.'}
               {activeTab === 'fft' &&
-                'Exposes high-frequency grid noise produced by transposed convolution layers during GAN/Diffusion generator upsampling.'}
+                'Inspects 2D Fast Fourier Transform log-magnitude spectra for periodic upsampling grid patterns absent in natural camera optics.'}
               {activeTab === 'temporal' &&
-                'Tracks micro-fluctuations in facial landmark velocity across video frame sequences, detecting temporal boundary flickering.'}
+                'Measures consecutive aligned-face MSE and Laplacian sharpness across frames to distinguish true morphing warps from ordinary camera shake.'}
               {activeTab === 'acoustic' &&
-                'Maps KernelSHAP attributions across 20 MFCCs, velocity deltas, acceleration deltas, F0 fundamental pitch contour, and spectral rolloff to attribute synthesis to specific vocoder filters.'}
+                'Computes KernelSHAP attributions over 20 MFCCs, velocity/acceleration deltas, F0 pitch contour, and spectral rolloff to highlight vocoder synthesis.'}
             </p>
 
-            <div className="rounded-2xl glass-effect-sm p-4 border border-brand-border space-y-2">
-              <p className="text-xs uppercase font-bold text-brand-bright tracking-wider">Domain Signal Rating</p>
-              <div className="flex items-center justify-between text-xs text-brand-text font-semibold">
-                <span>Signal Reliability</span>
-                <span className="text-emerald-400 font-orbitron font-bold">
-                  {activeTab === 'acoustic' ? 'EXCELLENT (0.972 ROC-AUC)' : 'EXCELLENT (0.950 ROC-AUC)'}
-                </span>
-              </div>
+            <div className="rounded-xl bg-brand-surface p-3.5 border border-brand-border flex items-center justify-between text-xs">
+              <span className="text-brand-muted font-medium">Validated Benchmark ROC-AUC</span>
+              <span className="text-brand-bright font-mono font-semibold">
+                {activeTab === 'acoustic' ? '0.9723 (LAV-DF)' : '0.9503 (DFD)'}
+              </span>
             </div>
           </div>
 
-          {/* Visual Display Mockup */}
-          <div className="rounded-2xl border-2 border-brand-bright/40 bg-brand-bg p-6 text-center space-y-4 relative overflow-hidden group">
-            <div className="h-64 rounded-xl bg-gradient-to-br from-[#143239] via-[#0b242c] to-[#142633] flex flex-col items-center justify-center space-y-3 border border-brand-border p-4">
+          <div className="rounded-xl border border-brand-border bg-brand-surface p-5">
+            <div className="h-56 rounded-lg bg-brand-bg border border-brand-border flex flex-col items-center justify-center p-4 space-y-3">
               {activeTab === 'spatial' && (
                 <>
-                  <div className="h-28 w-28 rounded-full border-4 border-dashed border-red-500/80 bg-red-500/20 animate-pulse flex items-center justify-center text-red-300 font-orbitron font-bold text-xs">
-                    GRAD-CAM HOTSPOT
+                  <div className="h-24 w-24 rounded-full border-2 border-dashed border-rose-400/70 bg-rose-500/10 flex items-center justify-center text-rose-300 font-mono text-[11px] font-medium text-center px-2">
+                    Jawline / Seam Region
                   </div>
-                  <p className="text-xs text-brand-bright font-mono">Face Boundary Anomaly (Jawline)</p>
+                  <p className="text-xs text-brand-subtle font-mono">Canonical 224×224 Aligned Crop</p>
                 </>
               )}
               {activeTab === 'fft' && (
                 <>
-                  <div className="grid grid-cols-4 gap-2 p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/40">
+                  <div className="grid grid-cols-4 gap-2 p-3 rounded-lg bg-brand-card border border-brand-border">
                     {Array.from({ length: 8 }).map((_, i) => (
-                      <div key={i} className="h-8 w-8 rounded bg-cyan-400/40 animate-pulse"></div>
+                      <div key={i} className="h-7 w-7 rounded bg-teal-500/25 border border-teal-500/30" />
                     ))}
                   </div>
-                  <p className="text-xs text-cyan-300 font-mono">2D FFT High-Frequency Grid Noise</p>
+                  <p className="text-xs text-brand-subtle font-mono">2D FFT High-Frequency Sub-bands</p>
                 </>
               )}
               {activeTab === 'temporal' && (
                 <>
-                  <Activity className="h-16 w-16 text-purple-400 animate-pulse" />
-                  <p className="text-xs text-purple-300 font-mono">Inter-Frame Landmark Jitter Spike</p>
+                  <Activity className="h-12 w-12 text-brand-bright" />
+                  <p className="text-xs text-brand-subtle font-mono">Inter-Frame MSE &amp; Sharpness Gate</p>
                 </>
               )}
               {activeTab === 'acoustic' && (
-                <div className="w-full space-y-2">
-                  <div className="flex items-center justify-between text-[11px] font-mono text-cyan-300">
-                    <span>mfcc_delta_12</span>
-                    <span className="text-red-400 font-bold">+3.684 (High Risk)</span>
-                  </div>
-                  <div className="h-2 w-full bg-cyan-950 rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-amber-400 to-red-500 rounded-full w-[85%]"></div>
-                  </div>
-
-                  <div className="flex items-center justify-between text-[11px] font-mono text-cyan-300">
-                    <span>mfcc_16</span>
-                    <span className="text-red-400 font-bold">+2.652 (High Risk)</span>
-                  </div>
-                  <div className="h-2 w-full bg-cyan-950 rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-amber-400 to-red-500 rounded-full w-[65%]"></div>
-                  </div>
-
-                  <div className="flex items-center justify-between text-[11px] font-mono text-cyan-300">
-                    <span>spectral_rolloff</span>
-                    <span className="text-amber-300 font-bold">+1.645 (Vocoder Cutoff)</span>
-                  </div>
-                  <div className="h-2 w-full bg-cyan-950 rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-teal-400 to-amber-400 rounded-full w-[45%]"></div>
-                  </div>
-                  <p className="text-[10px] text-cyan-400 font-mono pt-1">
-                    KernelSHAP Attributions • 68 Descriptors
+                <div className="w-full space-y-2.5">
+                  {[
+                    ['mfcc_delta_12', '+3.684', '85%'],
+                    ['mfcc_16', '+2.652', '65%'],
+                    ['spectral_rolloff', '+1.645', '45%'],
+                  ].map(([name, val, w]) => (
+                    <div key={name} className="space-y-1">
+                      <div className="flex items-center justify-between text-[11px] font-mono">
+                        <span className="text-brand-text">{name}</span>
+                        <span className="text-rose-400 font-semibold">{val}</span>
+                      </div>
+                      <div className="h-1.5 w-full bg-brand-card rounded-full overflow-hidden">
+                        <div className="h-full bg-rose-400 rounded-full" style={{ width: w }} />
+                      </div>
+                    </div>
+                  ))}
+                  <p className="text-[11px] text-brand-muted font-mono pt-1 text-center">
+                    KernelSHAP Feature Impact
                   </p>
                 </div>
               )}
@@ -279,36 +224,35 @@ export const Models = () => {
         </div>
       </div>
 
-      {/* Complete Ablation Table */}
       <AblationTable />
 
-      {/* Dataset Audit Grid */}
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="glass-effect rounded-3xl p-8 space-y-4 border border-brand-border/60">
-          <div className="flex items-center gap-3 text-brand-bright">
-            <Database className="h-6 w-6" />
-            <h3 className="text-xl font-orbitron font-bold text-brand-text">DeepFakeDetection (DFD)</h3>
+      {/* Dataset Coverage */}
+      <div className="grid gap-5 md:grid-cols-2">
+        <div className="rounded-2xl border border-brand-border bg-brand-card p-6 space-y-3">
+          <div className="flex items-center gap-2.5 text-brand-text">
+            <Database className="h-5 w-5 text-brand-bright" />
+            <h3 className="text-base font-display font-semibold">DeepFakeDetection (DFD)</h3>
           </div>
-          <p className="text-sm text-brand-subtle leading-relaxed">
-            The primary visual benchmark dataset for ResNet-50 Stage B training. Features 3,431 high-coverage video sequences (2,398 train, 519 validation, 514 test) with 100% face extraction and mixed-precision acceleration.
+          <p className="text-xs text-brand-subtle leading-relaxed">
+            Primary visual benchmark dataset containing 3,431 video sequences (2,398 train, 519 validation, 514 test) grouped by source identity to prevent split leakage.
           </p>
-          <div className="flex items-center justify-between text-xs pt-2 border-t border-brand-border/40 font-semibold">
-            <span className="text-brand-muted">Visual Training Status</span>
-            <span className="text-brand-bright font-bold">30 Epochs Complete (95.03% ROC-AUC)</span>
+          <div className="flex items-center justify-between text-xs pt-2 border-t border-brand-border">
+            <span className="text-brand-muted">Visual Benchmark</span>
+            <span className="text-brand-bright font-mono font-medium">95.03% ROC-AUC</span>
           </div>
         </div>
 
-        <div className="glass-effect rounded-3xl p-8 space-y-4 border border-cyan-500/40">
-          <div className="flex items-center gap-3 text-cyan-400">
-            <Volume2 className="h-6 w-6" />
-            <h3 className="text-xl font-orbitron font-bold text-brand-text">LAV-DF (Audio Benchmark)</h3>
+        <div className="rounded-2xl border border-brand-border bg-brand-card p-6 space-y-3">
+          <div className="flex items-center gap-2.5 text-brand-text">
+            <Volume2 className="h-5 w-5 text-brand-bright" />
+            <h3 className="text-base font-display font-semibold">LAV-DF Audio Split</h3>
           </div>
-          <p className="text-sm text-brand-subtle leading-relaxed">
-            Primary benchmark dataset for the Acoustic Transformer in <code className="text-cyan-300">audio/audio-deepfake-detect</code>. Evaluated across thousands of speech samples with 68 named acoustic descriptors and KernelSHAP explainability.
+          <p className="text-xs text-brand-subtle leading-relaxed">
+            Primary benchmark for the Acoustic Transformer in <code className="font-mono text-brand-text">audio/audio-deepfake-detect</code>, evaluating 68 descriptors and KernelSHAP feature attributions.
           </p>
-          <div className="flex items-center justify-between text-xs pt-2 border-t border-brand-border/40 font-semibold">
-            <span className="text-brand-muted">Acoustic Status</span>
-            <span className="text-cyan-400 font-bold">Tested & Deployed (97.23% ROC-AUC)</span>
+          <div className="flex items-center justify-between text-xs pt-2 border-t border-brand-border">
+            <span className="text-brand-muted">Acoustic Benchmark</span>
+            <span className="text-brand-bright font-mono font-medium">97.23% ROC-AUC</span>
           </div>
         </div>
       </div>

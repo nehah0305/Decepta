@@ -1,106 +1,47 @@
 // What: This file implements the Sidebar module in frontend/src/components/layout/Sidebar.tsx.
-// How: It defines the module logic, declarations, and integrations used by its callers.
-// Input: Imported values, function arguments, configuration, and runtime events supplied by callers.
-// Output: Exported values, returned results, rendered UI, or runtime side effects produced by this module.
+// How: Renders restrained navigation links, engine summary, and user footer.
+// Input: Auth state from useAuth.
+// Output: Sticky desktop sidebar navigation panel.
 
-import { BarChart3, History, House, Settings, User, ShieldCheck, Cpu, Sparkles, LogOut, Layers } from 'lucide-react'
-import { NavLink, Link, useNavigate } from 'react-router-dom'
+import { Cpu, LogOut, ShieldCheck } from 'lucide-react'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
+import { primaryNav, secondaryNav } from './navItems'
 
-/**
- * What: This interface defines the named behavior or data shape.
- * How: It processes the values supplied by callers according to its implementation.
- * Input: Declared parameters, props, imported values, or type members.
- * Output: The declared return value, rendered elements, exported value, or type contract.
- */
-export interface NavItem {
-  label: string
-  to: string
-  icon: typeof House
-}
-
-/**
- * What: This declaration defines the named behavior or data shape.
- * How: It processes the values supplied by callers according to its implementation.
- * Input: Declared parameters, props, imported values, or type members.
- * Output: The declared return value, rendered elements, exported value, or type contract.
- */
-export const primaryNav: NavItem[] = [
-  { label: 'Deepfake Analyzer', to: '/detect', icon: House },
-  { label: 'History & Audit Logs', to: '/history', icon: History },
-  { label: 'Latest Report', to: '/analysis/latest', icon: BarChart3 },
-  { label: 'Research & Benchmarks', to: '/models', icon: Layers },
-]
-
-/**
- * What: This declaration defines the named behavior or data shape.
- * How: It processes the values supplied by callers according to its implementation.
- * Input: Declared parameters, props, imported values, or type members.
- * Output: The declared return value, rendered elements, exported value, or type contract.
- */
-export const secondaryNav: NavItem[] = [
-  { label: 'System Settings', to: '/settings', icon: Settings },
-  { label: 'User Profile', to: '/user', icon: User },
-]
-
-/**
- * What: This function defines the named behavior or data shape.
- * How: It processes the values supplied by callers according to its implementation.
- * Input: Declared parameters, props, imported values, or type members.
- * Output: The declared return value, rendered elements, exported value, or type contract.
- */
 const itemClass = ({ isActive }: { isActive: boolean }) =>
-  `flex items-center gap-3.5 rounded-xl px-3.5 py-3 text-sm font-medium transition-all duration-200 ${
+  `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
     isActive
-      ? 'bg-brand-primary/22 text-brand-bright shadow-[inset_0_0_0_1px_rgba(80,214,209,0.4)] glow-effect-sm font-semibold'
-      : 'text-brand-subtle hover:bg-brand-card2/60 hover:text-brand-text hover:translate-x-1'
+      ? 'bg-white/[0.07] text-brand-text border border-white/10'
+      : 'text-brand-subtle hover:bg-white/[0.04] hover:text-brand-text border border-transparent'
   }`
 
-/**
- * What: This function defines the named behavior or data shape.
- * How: It processes the values supplied by callers according to its implementation.
- * Input: Declared parameters, props, imported values, or type members.
- * Output: The declared return value, rendered elements, exported value, or type contract.
- */
 export const Sidebar = () => {
-  /**
-   * What: This declaration defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
   const { user, logout } = useAuth()
-  /**
-   * What: This declaration defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
   const navigate = useNavigate()
 
   return (
-    <aside className="sticky top-0 h-screen w-[265px] flex-col border-r border-brand-border bg-brand-surface/90 p-5 backdrop-blur-xl lg:flex justify-between shrink-0 overflow-y-auto z-40">
-      <div className="space-y-6">
+    <aside className="sticky top-0 hidden h-screen w-[252px] shrink-0 flex-col justify-between overflow-y-auto border-r border-brand-border bg-brand-surface p-5 lg:flex z-40">
+      <div className="space-y-7">
         {/* Brand Header */}
-        <Link to="/detect" className="flex items-center gap-3 px-2 py-1.5 group cursor-pointer">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-bright via-brand-primary to-[#142633] text-brand-bg shadow-lg glow-effect group-hover:scale-105 transition-transform">
-            <ShieldCheck className="h-6 w-6 text-brand-bg" />
+        <Link to="/detect" className="flex items-center gap-3 px-2 py-1 group">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-teal-500/30 bg-teal-500/15 text-brand-bright">
+            <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="font-orbitron text-2xl font-bold tracking-wider gradient-text">DECEPTA</h1>
-            <p className="text-[10px] uppercase font-bold tracking-widest text-brand-bright/90 flex items-center gap-1">
-              <Sparkles className="h-3 w-3" /> Visual AI Suite
-            </p>
+            <h1 className="font-display text-lg font-bold tracking-tight text-brand-text">Decepta</h1>
+            <p className="text-[11px] font-medium text-brand-muted">Multimodal Forensics</p>
           </div>
         </Link>
 
         {/* Primary Navigation */}
         <div className="space-y-1.5">
-          <p className="px-2 text-[11px] font-bold uppercase tracking-widest text-brand-muted">Core Modules</p>
-          <nav className="space-y-1.5">
+          <p className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-brand-muted">
+            Workspace
+          </p>
+          <nav className="space-y-1">
             {primaryNav.map(({ label, to, icon: Icon }) => (
               <NavLink key={label} to={to} className={itemClass}>
-                <Icon className="h-4.5 w-4.5 shrink-0" />
+                <Icon className="h-4 w-4 shrink-0" />
                 <span>{label}</span>
               </NavLink>
             ))}
@@ -109,11 +50,13 @@ export const Sidebar = () => {
 
         {/* Secondary Navigation */}
         <div className="space-y-1.5">
-          <p className="px-2 text-[11px] font-bold uppercase tracking-widest text-brand-muted">Configuration</p>
-          <nav className="space-y-1.5">
+          <p className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-brand-muted">
+            Account
+          </p>
+          <nav className="space-y-1">
             {secondaryNav.map(({ label, to, icon: Icon }) => (
               <NavLink key={label} to={to} className={itemClass}>
-                <Icon className="h-4.5 w-4.5 shrink-0" />
+                <Icon className="h-4 w-4 shrink-0" />
                 <span>{label}</span>
               </NavLink>
             ))}
@@ -121,62 +64,54 @@ export const Sidebar = () => {
         </div>
       </div>
 
-      <div className="space-y-4 pt-6">
-        {/* Live Engine Status Card */}
-        <div className="rounded-2xl border border-brand-border/80 bg-brand-card/80 p-4 space-y-2.5 backdrop-blur-md glow-effect-sm">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-bright opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-brand-bright"></span>
-              </span>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-brand-bright">
-                Engine Active
-              </span>
-            </div>
-            <Cpu className="h-4 w-4 text-brand-bright" />
+      <div className="space-y-3 pt-6">
+        {/* Compact Engine Summary Card */}
+        <div className="rounded-xl border border-brand-border bg-brand-card p-3.5 space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-medium text-brand-subtle">Dual-Branch Engine</span>
+            <Cpu className="h-3.5 w-3.5 text-brand-bright" />
           </div>
-          <p className="text-xs font-semibold text-brand-text truncate">ResNet-50 Stage B (DFD)</p>
-          <div className="flex items-center justify-between text-[11px] text-brand-subtle font-medium">
-            <span>Validation ROC-AUC</span>
-            <span className="font-orbitron font-bold text-brand-bright">95.03%</span>
+          <p className="text-xs font-medium text-brand-text truncate">ResNet-50 + Acoustic</p>
+          <div className="flex items-center justify-between text-[11px] text-brand-muted">
+            <span>Validation AUC</span>
+            <span className="font-mono text-brand-bright font-medium">95.03% / 97.23%</span>
           </div>
         </div>
 
-        {/* User Account Quick Footer */}
+        {/* User Account Footer */}
         {user ? (
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-brand-border/50 bg-brand-card2/40 p-3">
+          <div className="flex items-center justify-between gap-2.5 rounded-xl border border-brand-border bg-brand-card/70 p-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-bright/30 to-brand-primary/30 text-sm font-bold text-brand-bright border border-brand-bright/40">
+              <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-brand-card2 text-xs font-semibold text-brand-text">
                 {user.name ? user.name.slice(0, 1).toUpperCase() : 'U'}
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-brand-text truncate">{user.name}</p>
-                <p className="text-[10px] text-brand-muted truncate">{user.email}</p>
+                <p className="text-xs font-medium text-brand-text truncate">{user.name}</p>
+                <p className="text-[11px] text-brand-muted truncate">{user.email}</p>
               </div>
             </div>
             <button
+              type="button"
               onClick={() => {
                 logout()
                 navigate('/login')
               }}
-              title="Logout"
-              className="p-1.5 rounded-lg text-brand-subtle hover:text-red-400 hover:bg-red-500/15 transition-colors shrink-0"
+              title="Sign Out"
+              aria-label="Sign Out"
+              className="p-1.5 rounded-lg text-brand-muted hover:text-rose-400 hover:bg-rose-500/10 transition-colors shrink-0"
             >
               <LogOut className="h-4 w-4" />
             </button>
           </div>
         ) : (
-          <div className="pt-2">
-            <Link to="/login" className="block">
-              <button
-                type="button"
-                className="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-brand-bright/15 text-brand-bright border border-brand-bright/40 hover:bg-brand-bright/25 transition-all glow-effect-sm"
-              >
-                Sign In to Platform
-              </button>
-            </Link>
-          </div>
+          <Link to="/login" className="block">
+            <button
+              type="button"
+              className="w-full py-2 px-4 rounded-xl font-medium text-xs bg-brand-card2 text-brand-text border border-brand-border hover:bg-white/[0.08] transition-colors"
+            >
+              Sign In
+            </button>
+          </Link>
         )}
       </div>
     </aside>

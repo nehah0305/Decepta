@@ -1,32 +1,23 @@
 // What: This file implements the MobileNav module in frontend/src/components/layout/MobileNav.tsx.
-// How: It defines the module logic, declarations, and integrations used by its callers.
-// Input: Imported values, function arguments, configuration, and runtime events supplied by callers.
-// Output: Exported values, returned results, rendered UI, or runtime side effects produced by this module.
+// How: Provides a compact collapsible header menu on smaller viewports.
+// Input: Navigation routes from ./navItems.
+// Output: Mobile responsive header and drawer navigation.
 
-import { Menu, X } from 'lucide-react'
+import { Menu, ShieldCheck, X } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
-import { primaryNav, secondaryNav } from './Sidebar'
+import { primaryNav, secondaryNav } from './navItems'
 
-/**
- * What: This function defines the named behavior or data shape.
- * How: It processes the values supplied by callers according to its implementation.
- * Input: Declared parameters, props, imported values, or type members.
- * Output: The declared return value, rendered elements, exported value, or type contract.
- */
 export const MobileNav = () => {
-  /**
-   * What: This declaration defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
   const [open, setOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-30 border-b border-brand-border bg-brand-surface/90 px-4 py-3 backdrop-blur lg:hidden">
+    <header className="sticky top-0 z-30 border-b border-brand-border bg-brand-surface/95 px-4 py-3 backdrop-blur lg:hidden">
       <div className="flex items-center justify-between">
-        <p className="text-base font-orbitron font-bold text-brand-text gradient-text">DECEPTA</p>
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="h-4 w-4 text-brand-bright" />
+          <p className="text-sm font-semibold tracking-tight text-brand-text">Decepta</p>
+        </div>
         <button
           type="button"
           className="rounded-lg border border-brand-border bg-brand-card p-2 text-brand-text"
@@ -44,8 +35,8 @@ export const MobileNav = () => {
               key={label}
               to={to}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${
-                  isActive ? 'bg-brand-primary/20 text-brand-bright' : 'text-brand-subtle'
+                `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
+                  isActive ? 'bg-white/[0.08] text-brand-text font-medium' : 'text-brand-subtle'
                 }`
               }
               onClick={() => setOpen(false)}

@@ -1,17 +1,11 @@
 // What: This file implements the ForensicReasonsCard module in frontend/src/components/analysis/ForensicReasonsCard.tsx.
-// How: It defines the module logic, declarations, and integrations used by its callers.
-// Input: Imported values, function arguments, configuration, and runtime events supplied by callers.
-// Output: Exported values, returned results, rendered UI, or runtime side effects produced by this module.
+// How: Renders verdict banner, KernelSHAP attributions (when present), and localized forensic findings cleanly.
+// Input: Verdict, resultLabel, confidence, fileType, reasons, and acousticShap.
+// Output: Structured forensic verdict and evidence breakdown.
 
-import { CheckCircle2, Crosshair, Layers, ShieldAlert, Volume2, Activity } from 'lucide-react'
+import { Activity, CheckCircle2, Crosshair, Layers, ShieldAlert, Volume2 } from 'lucide-react'
 import type { AcousticShapItem, DetectionType, ForensicReason } from '../../types'
 
-/**
- * What: This interface defines the named behavior or data shape.
- * How: It processes the values supplied by callers according to its implementation.
- * Input: Declared parameters, props, imported values, or type members.
- * Output: The declared return value, rendered elements, exported value, or type contract.
- */
 interface ForensicReasonsCardProps {
   verdict?: 'DEEPFAKE' | 'GENUINE'
   resultLabel: string
@@ -21,12 +15,6 @@ interface ForensicReasonsCardProps {
   acousticShap?: AcousticShapItem[]
 }
 
-/**
- * What: This declaration defines the named behavior or data shape.
- * How: It processes the values supplied by callers according to its implementation.
- * Input: Declared parameters, props, imported values, or type members.
- * Output: The declared return value, rendered elements, exported value, or type contract.
- */
 export const ForensicReasonsCard = ({
   verdict = 'DEEPFAKE',
   resultLabel,
@@ -35,142 +23,106 @@ export const ForensicReasonsCard = ({
   reasons = [],
   acousticShap = [],
 }: ForensicReasonsCardProps) => {
-  /**
-   * What: This declaration defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
   const isFake = verdict === 'DEEPFAKE' || resultLabel.includes('FAKE')
-  /**
-   * What: This declaration defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
   const isAudio = fileType === 'audio'
 
   return (
-    <div className="glass-effect rounded-3xl p-6 sm:p-8 space-y-6 border border-brand-border/70 shadow-2xl">
+    <div className="rounded-2xl border border-brand-border bg-brand-card p-6 sm:p-7 space-y-6 shadow-sm">
       {/* Verdict Banner */}
       <div
-        className={`rounded-2xl p-6 border flex flex-col md:flex-row items-start md:items-center justify-between gap-6 transition-all ${
+        className={`rounded-xl p-5 border flex flex-col md:flex-row items-start md:items-center justify-between gap-5 ${
           isFake
-            ? 'bg-red-500/10 border-red-500/30 text-red-200 shadow-[0_0_30px_rgba(239,68,68,0.15)]'
-            : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200 shadow-[0_0_30px_rgba(16,185,129,0.15)]'
+            ? 'bg-rose-500/[0.07] border-rose-500/25 text-rose-100'
+            : 'bg-emerald-500/[0.07] border-emerald-500/25 text-emerald-100'
         }`}
       >
         <div className="flex items-start sm:items-center gap-4 min-w-0">
           <div
-            className={`p-4 rounded-2xl shrink-0 ${
-              isFake ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+            className={`p-3 rounded-xl shrink-0 border ${
+              isFake
+                ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+                : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
             }`}
           >
-            {isFake ? <ShieldAlert className="h-8 w-8" /> : <CheckCircle2 className="h-8 w-8" />}
+            {isFake ? <ShieldAlert className="h-6 w-6" /> : <CheckCircle2 className="h-6 w-6" />}
           </div>
           <div className="space-y-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] uppercase tracking-widest font-bold opacity-80">
-                {isAudio ? 'Acoustic Stream Verdict' : 'Spatial-Visual Verdict'}
-              </span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-orbitron font-extrabold tracking-tight truncate">
+            <span className="text-[11px] uppercase tracking-wider font-semibold opacity-75 block">
+              {isAudio ? 'Acoustic Stream Verdict' : 'Multimodal Video Verdict'}
+            </span>
+            <h2 className="text-xl sm:text-2xl font-display font-bold tracking-tight">
               {isFake
                 ? isAudio
-                  ? '🔴 SYNTHETIC VOICE DETECTED (FAKE)'
-                  : '🔴 DEEPFAKE DETECTED (FAKE)'
+                  ? 'Synthetic Voice Detected'
+                  : 'Deepfake Manipulation Detected'
                 : isAudio
-                ? '🟢 GENUINE SPEECH VERIFIED (REAL)'
-                : '🟢 MEDIA VERIFIED (GENUINE REAL)'}
+                ? 'Genuine Human Speech Verified'
+                : 'Media Verified Authentic'}
             </h2>
-            <p className="text-xs sm:text-sm opacity-90 leading-relaxed max-w-2xl">
+            <p className="text-xs sm:text-sm opacity-85 leading-relaxed max-w-2xl">
               {isFake
                 ? isAudio
-                  ? `Model is ${confidence}% confident this audio track was artificially generated or cloned using neural vocoders / TTS.`
-                  : `Model is ${confidence}% confident this media contains artificial facial or spatial manipulations.`
+                  ? `Model confidence is ${confidence.toFixed(1)}% that this audio track was generated or cloned using synthetic vocoders.`
+                  : `Model confidence is ${confidence.toFixed(1)}% that this media contains artificial facial or temporal manipulations.`
                 : isAudio
-                ? `Model is ${(100 - confidence).toFixed(
-                    1
-                  )}% confident this audio contains natural human vocal tract acoustics and breath harmonics.`
-                : `Model is ${(100 - confidence).toFixed(
-                    1
-                  )}% confident this media contains natural organic facial structures.`}
+                ? `Model confidence is ${confidence.toFixed(1)}% that this audio exhibits natural vocal tract acoustics and organic speech dynamics.`
+                : `Model confidence is ${confidence.toFixed(1)}% that this media reflects natural facial geometry and authentic capture physics.`}
             </p>
           </div>
         </div>
 
-        <div className="shrink-0 w-full sm:w-auto px-6 py-3 rounded-2xl glass-effect-sm border border-current text-left sm:text-right">
-          <p className="text-[10px] uppercase font-bold tracking-wider opacity-80">
-            {isAudio ? 'Acoustic Confidence' : 'Visual Confidence'}
+        <div className="shrink-0 w-full sm:w-auto px-5 py-3 rounded-xl bg-brand-surface/80 border border-white/10 text-left sm:text-right">
+          <p className="text-[10px] uppercase font-semibold tracking-wider text-brand-muted">
+            {isAudio ? 'Acoustic Confidence' : 'Overall Confidence'}
           </p>
-          <p className="text-3xl font-orbitron font-extrabold">{confidence}%</p>
+          <p className="text-2xl font-display font-bold text-brand-text">{confidence.toFixed(1)}%</p>
         </div>
       </div>
 
-      {/* Acoustic SHAP Attributions Bar (for Audio Stream Audit) */}
-      {isAudio && acousticShap.length > 0 && (
-        <div className="rounded-2xl border border-cyan-500/40 bg-cyan-950/20 p-5 space-y-4">
-          <div className="flex items-center justify-between gap-2 flex-wrap border-b border-cyan-500/20 pb-3">
-            <div className="flex items-center gap-2 text-cyan-300">
-              <Activity className="h-5 w-5" />
-              <h4 className="font-orbitron font-bold text-sm uppercase tracking-wider">
+      {/* Acoustic SHAP Attributions Bar (Audio or Multimodal Video with speech) */}
+      {acousticShap.length > 0 && (
+        <div className="rounded-xl border border-brand-border bg-brand-surface/70 p-5 space-y-4">
+          <div className="flex items-center justify-between gap-2 flex-wrap border-b border-brand-border pb-3">
+            <div className="flex items-center gap-2 text-brand-text">
+              <Activity className="h-4 w-4 text-brand-bright" />
+              <h4 className="font-semibold text-sm tracking-tight">
                 KernelSHAP Acoustic Feature Attribution (68-Descriptor Audit)
               </h4>
             </div>
-            <span className="text-[11px] font-mono text-cyan-400">
-              (+ pushes toward synthetic, - pushes toward genuine)
+            <span className="text-[11px] font-mono text-brand-muted">
+              (+) synthetic indicator • (−) organic indicator
             </span>
           </div>
 
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-2.5 sm:grid-cols-2">
             {acousticShap.map((item, i) => {
-              /**
-               * What: This declaration defines the named behavior or data shape.
-               * How: It processes the values supplied by callers according to its implementation.
-               * Input: Declared parameters, props, imported values, or type members.
-               * Output: The declared return value, rendered elements, exported value, or type contract.
-               */
               const isPositive = item.value >= 0
-              /**
-               * What: This declaration defines the named behavior or data shape.
-               * How: It processes the values supplied by callers according to its implementation.
-               * Input: Declared parameters, props, imported values, or type members.
-               * Output: The declared return value, rendered elements, exported value, or type contract.
-               */
               const absVal = Math.min(Math.abs(item.value) / 4.0, 1.0)
-              /**
-               * What: This declaration defines the named behavior or data shape.
-               * How: It processes the values supplied by callers according to its implementation.
-               * Input: Declared parameters, props, imported values, or type members.
-               * Output: The declared return value, rendered elements, exported value, or type contract.
-               */
               const widthPct = Math.max(absVal * 100, 8)
 
               return (
                 <div
-                  key={i}
-                  className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-brand-card/60 border border-brand-border/60 text-xs"
+                  key={`${item.feature}-${i}`}
+                  className="flex items-center justify-between gap-3 p-3 rounded-xl bg-brand-card border border-brand-border text-xs"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="font-mono text-[11px] font-semibold text-brand-text truncate">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="font-mono text-[11px] font-medium text-brand-text truncate">
                         {item.feature}
                       </span>
                       <span
-                        className={`font-mono font-bold text-[11px] ${
-                          isPositive ? 'text-red-400' : 'text-emerald-400'
+                        className={`font-mono font-semibold text-[11px] ${
+                          isPositive ? 'text-rose-400' : 'text-emerald-400'
                         }`}
                       >
                         {isPositive ? `+${item.value.toFixed(3)}` : item.value.toFixed(3)}
                       </span>
                     </div>
-                    <div className="h-1.5 w-full bg-brand-card2 rounded-full overflow-hidden">
+                    <div className="h-1.5 w-full bg-brand-bg rounded-full overflow-hidden">
                       <div
-                        className={`h-full rounded-full ${
-                          isPositive ? 'bg-gradient-to-r from-amber-500 to-red-500' : 'bg-gradient-to-r from-teal-500 to-emerald-500'
-                        }`}
+                        className={`h-full rounded-full ${isPositive ? 'bg-rose-400' : 'bg-emerald-400'}`}
                         style={{ width: `${widthPct}%` }}
-                      ></div>
+                      />
                     </div>
                   </div>
                 </div>
@@ -182,15 +134,19 @@ export const ForensicReasonsCard = ({
 
       {/* Forensic Reasons & Anomaly Grid */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between gap-2 flex-wrap border-b border-brand-border/40 pb-3">
-          <div className="flex items-center gap-2.5 text-brand-bright">
-            {isAudio ? <Volume2 className="h-5 w-5" /> : <Layers className="h-5 w-5" />}
-            <h3 className="text-lg font-orbitron font-bold text-brand-text">
-              {isAudio ? 'Acoustic Forensic Anomaly Localization' : 'Forensic Anomaly Breakdown & Localization'}
+        <div className="flex items-center justify-between gap-2 flex-wrap border-b border-brand-border pb-3">
+          <div className="flex items-center gap-2 text-brand-text">
+            {isAudio ? (
+              <Volume2 className="h-4 w-4 text-brand-bright" />
+            ) : (
+              <Layers className="h-4 w-4 text-brand-bright" />
+            )}
+            <h3 className="text-base font-semibold tracking-tight">
+              {isAudio ? 'Acoustic Forensic Anomaly Localization' : 'Forensic Breakdown & Localization'}
             </h3>
           </div>
-          <span className="text-xs text-brand-subtle font-mono">
-            {isAudio ? 'Acoustic Transformer (LAV-DF Model)' : 'ResNet-50 Fine-Tuned Spatial & 2D FFT Engine'}
+          <span className="text-xs text-brand-muted font-mono">
+            {isAudio ? 'Acoustic Transformer (LAV-DF)' : 'ResNet-50 Stage B + 2D FFT + Acoustic Engine'}
           </span>
         </div>
 
@@ -199,49 +155,47 @@ export const ForensicReasonsCard = ({
             {reasons.map((item, idx) => (
               <div
                 key={idx}
-                className="rounded-2xl border border-brand-border bg-brand-card/60 p-5 space-y-3.5 hover:border-brand-bright/50 transition-all flex flex-col justify-between backdrop-blur-sm"
+                className="rounded-xl border border-brand-border bg-brand-surface/80 p-4 space-y-3 flex flex-col justify-between"
               >
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-brand-bright font-orbitron">
-                      Anomaly #{idx + 1}
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-brand-muted">
+                      Finding #{idx + 1}
                     </span>
                     <span
-                      className={`text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full ${
+                      className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full border ${
                         item.severity === 'High'
-                          ? 'bg-red-500/20 text-red-300 border border-red-500/30'
+                          ? 'bg-rose-500/10 text-rose-300 border-rose-500/25'
                           : item.severity === 'Medium'
-                          ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                          : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                          ? 'bg-amber-500/10 text-amber-300 border-amber-500/25'
+                          : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
                       }`}
                     >
-                      {item.severity} Risk
+                      {item.severity}
                     </span>
                   </div>
 
-                  <h4 className="text-base font-bold text-brand-text leading-snug">
-                    {item.category}
-                  </h4>
+                  <h4 className="text-sm font-semibold text-brand-text leading-snug">{item.category}</h4>
 
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-brand-card2/80 text-brand-bright text-xs border border-brand-border/60">
+                  <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-brand-card text-brand-subtle text-xs border border-brand-border">
                     <Crosshair className="h-3.5 w-3.5 shrink-0 text-brand-bright" />
-                    <span className="font-mono text-[11px] truncate">{item.location}</span>
+                    <span className="font-mono text-[11px] truncate" title={item.location}>
+                      {item.location}
+                    </span>
                   </div>
 
-                  <p className="text-xs text-brand-subtle leading-relaxed pt-1">
-                    {item.description}
-                  </p>
+                  <p className="text-xs text-brand-subtle leading-relaxed">{item.description}</p>
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-brand-border bg-brand-card/40 p-6 text-sm text-brand-subtle text-center space-y-1">
-            <p className="font-semibold text-brand-text">No Anomaly Artifacts Identified</p>
-            <p className="text-xs">
+          <div className="rounded-xl border border-brand-border bg-brand-surface/60 p-6 text-sm text-brand-subtle text-center space-y-1">
+            <p className="font-medium text-brand-text">No Anomaly Artifacts Identified</p>
+            <p className="text-xs text-brand-muted">
               {isAudio
                 ? 'Acoustic formant harmonics and 68 descriptors indicate organic vocal tract physiology.'
-                : 'Spatial and 2D FFT spectral transforms indicate organic facial coherence.'}
+                : 'Spatial and spectral measurements indicate natural facial coherence.'}
             </p>
           </div>
         )}

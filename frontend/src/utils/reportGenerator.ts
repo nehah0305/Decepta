@@ -1,37 +1,21 @@
 // What: This file implements the reportGenerator module in frontend/src/utils/reportGenerator.ts.
-// How: It defines the module logic, declarations, and integrations used by its callers.
-// Input: Imported values, function arguments, configuration, and runtime events supplied by callers.
-// Output: Exported values, returned results, rendered UI, or runtime side effects produced by this module.
+// How: It escapes dynamic strings and renders a clean printable HTML forensic audit document.
+// Input: DetectionRecord containing verdict, confidence, reasons, and optional raw evidence.
+// Output: Downloadable HTML report and print dialog trigger.
 
 import type { DetectionRecord } from '../types'
 
-/**
- * What: This function defines the named behavior or data shape.
- * How: It processes the values supplied by callers according to its implementation.
- * Input: Declared parameters, props, imported values, or type members.
- * Output: The declared return value, rendered elements, exported value, or type contract.
- */
+const escapeHtml = (unsafe: string): string =>
+  unsafe
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
+
 export const generateReportHTML = (analysis: DetectionRecord): string => {
-  /**
-   * What: This declaration defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
   const isFake = analysis.verdict === 'DEEPFAKE' || analysis.result.includes('FAKE')
-  /**
-   * What: This declaration defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
   const isAudio = analysis.fileType === 'audio'
-  /**
-   * What: This declaration defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
   const formattedDate = new Date(analysis.createdAt).toLocaleDateString('en-US', {
     weekday: 'long',
     year: 'numeric',
@@ -42,29 +26,19 @@ export const generateReportHTML = (analysis: DetectionRecord): string => {
     timeZoneName: 'short',
   })
 
-  /**
-   * What: This declaration defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
-  const reasons = analysis.reasons || [
-    {
-      category: isAudio ? 'Acoustic Cepstral Discontinuity' : 'Facial Boundary & Edge Blending',
-      location: isAudio ? 'Mel-Frequency Sub-bands (MFCCs)' : 'Jawline & Outer Facial Margin',
-      description: isAudio
-        ? 'High cepstral velocity deviations characteristic of neural vocoders.'
-        : 'Discontinuities and soft blending along the face swap boundary.',
-      severity: 'High',
-    },
-  ]
+  const reasons = analysis.reasons?.length
+    ? analysis.reasons
+    : [
+        {
+          category: isAudio ? 'Acoustic Cepstral Discontinuity' : 'Facial Boundary & Edge Blending',
+          location: isAudio ? 'Mel-Frequency Sub-bands (MFCCs)' : 'Jawline & Outer Facial Margin',
+          description: isAudio
+            ? 'High cepstral velocity deviations characteristic of neural vocoders.'
+            : 'Discontinuities and soft blending along the face swap boundary.',
+          severity: 'High' as const,
+        },
+      ]
 
-  /**
-   * What: This declaration defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
   const shapItems = analysis.acousticShap || []
   const raw = analysis.raw || {}
   const formatPercent = (value?: number | null) =>
@@ -75,7 +49,7 @@ export const generateReportHTML = (analysis: DetectionRecord): string => {
     analysis.waveform && typeof analysis.waveform.durationSeconds === 'number'
       ? `${analysis.waveform.durationSeconds.toFixed(2)} seconds`
       : 'Not available'
-  const evidenceRows = isAudio
+  const evidenceRows: Array<[string, string]> = isAudio
     ? [
         ['Audio duration', waveformDuration],
         ['Analyzed audio windows', `${analysis.segments}`],
@@ -93,130 +67,105 @@ export const generateReportHTML = (analysis: DetectionRecord): string => {
         ['Maximum frame probability', formatPercent(raw.maxFrameProb)],
         ['Temporal frame difference (MSE)', formatNumber(raw.avgConsecutiveMse, 1)],
         ['Video resolution', raw.resolution || 'Not available'],
-        ['Estimated bitrate', typeof raw.bitrateKbps === 'number' ? `${raw.bitrateKbps.toFixed(1)} kbps` : 'Not available'],
-        ['Compression/mobile indicator', raw.isCompressedMobile === undefined ? 'Not available' : raw.isCompressedMobile ? 'Detected' : 'Not detected'],
+        [
+          'Estimated bitrate',
+          typeof raw.bitrateKbps === 'number' ? `${raw.bitrateKbps.toFixed(1)} kbps` : 'Not available',
+        ],
+        [
+          'Compression/mobile indicator',
+          raw.isCompressedMobile === undefined
+            ? 'Not available'
+            : raw.isCompressedMobile
+            ? 'Detected'
+            : 'Not detected',
+        ],
       ]
 
-  return `
-<!DOCTYPE html>
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>DECEPTA Forensic Analysis Report - ${analysis.id}</title>
+  <title>DECEPTA Forensic Analysis Report - ${escapeHtml(analysis.id)}</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@600;800&display=swap');
-    
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', -apple-system, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       color: #0f172a;
       background: #ffffff;
       padding: 40px;
-      line-height: 1.5;
-      font-size: 14px;
+      line-height: 1.55;
+      font-size: 13px;
     }
     .report-card {
-      max-width: 900px;
+      max-width: 880px;
       margin: 0 auto;
-      border: 2px solid #0f172a;
-      padding: 40px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 36px;
       position: relative;
-    }
-    .watermark {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%) rotate(-30deg);
-      font-family: 'Orbitron', sans-serif;
-      font-size: 80px;
-      font-weight: 800;
-      color: rgba(15, 23, 42, 0.04);
-      pointer-events: none;
-      z-index: 0;
     }
     .header-table {
       width: 100%;
-      border-bottom: 2px solid #0f172a;
-      padding-bottom: 20px;
+      border-bottom: 1.5px solid #0f172a;
+      padding-bottom: 18px;
       margin-bottom: 24px;
     }
     .logo-text {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: 2px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
       color: #0f172a;
     }
     .meta-box {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
+      gap: 14px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 16px;
       margin-bottom: 24px;
     }
-    .meta-item {
-      display: flex;
-      flex-direction: column;
-    }
+    .meta-item { display: flex; flex-direction: column; gap: 2px; }
     .meta-label {
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
       color: #64748b;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.06em;
     }
-    .meta-val {
-      font-size: 13px;
-      font-weight: 600;
-      color: #0f172a;
-    }
+    .meta-val { font-size: 13px; font-weight: 600; color: #0f172a; word-break: break-word; }
     .verdict-banner {
-      padding: 20px;
+      padding: 18px 20px;
       border-radius: 8px;
       margin-bottom: 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 16px;
     }
-    .verdict-banner.fake {
-      background: #fef2f2;
-      border: 2px solid #ef4444;
-      color: #991b1b;
-    }
-    .verdict-banner.real {
-      background: #ecfdf5;
-      border: 2px solid #10b981;
-      color: #065f46;
-    }
-    .verdict-title {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 20px;
-      font-weight: 800;
-    }
-    .verdict-desc {
-      font-size: 12px;
-      margin-top: 4px;
-    }
+    .verdict-banner.fake { background: #fef2f2; border: 1.5px solid #ef4444; color: #991b1b; }
+    .verdict-banner.real { background: #f0fdf4; border: 1.5px solid #10b981; color: #065f46; }
+    .verdict-title { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+    .verdict-desc { font-size: 12px; margin-top: 4px; }
     .section-header {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: 1px;
-      margin: 28px 0 12px 0;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin: 26px 0 10px 0;
       color: #0f172a;
       border-bottom: 1px solid #e2e8f0;
       padding-bottom: 6px;
     }
-    .reasons-table, .ablation-table, .shap-table {
+    .reasons-table, .shap-table, .evidence-table {
       width: 100%;
       border-collapse: collapse;
       margin-bottom: 20px;
       font-size: 12px;
     }
-    .reasons-table th, .ablation-table th, .shap-table th {
+    .reasons-table th, .shap-table th {
       background: #f1f5f9;
       padding: 8px 12px;
       text-align: left;
@@ -226,11 +175,12 @@ export const generateReportHTML = (analysis: DetectionRecord): string => {
       color: #475569;
       border: 1px solid #cbd5e1;
     }
-    .reasons-table td, .ablation-table td, .shap-table td {
-      padding: 10px 12px;
+    .reasons-table td, .shap-table td, .evidence-table td {
+      padding: 9px 12px;
       border: 1px solid #e2e8f0;
       vertical-align: top;
     }
+    .evidence-table td:first-child { width: 42%; background: #f8fafc; color: #475569; font-weight: 600; }
     .risk-badge {
       display: inline-block;
       padding: 2px 8px;
@@ -239,9 +189,9 @@ export const generateReportHTML = (analysis: DetectionRecord): string => {
       font-weight: 700;
       text-transform: uppercase;
     }
-    .risk-high { background: #fee2e2; color: #b91c1c; border: 1px solid #f87171; }
-    .risk-medium { background: #fef3c7; color: #b45309; border: 1px solid #fbbf24; }
-    .risk-normal { background: #d1fae5; color: #047857; border: 1px solid #34d399; }
+    .risk-high { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .risk-medium { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .risk-normal { background: #d1fae5; color: #047857; border: 1px solid #6ee7b7; }
     .location-badge {
       font-family: monospace;
       font-size: 10px;
@@ -249,254 +199,222 @@ export const generateReportHTML = (analysis: DetectionRecord): string => {
       padding: 2px 6px;
       border: 1px solid #cbd5e1;
       border-radius: 4px;
-    }
-    .highlight-row {
-      background: #f0fdfa;
-      font-weight: 700;
-    }
-    .evidence-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 20px;
-      font-size: 12px;
-    }
-    .evidence-table td {
-      padding: 9px 12px;
-      border: 1px solid #e2e8f0;
-    }
-    .evidence-table td:first-child {
-      width: 42%;
-      background: #f8fafc;
-      color: #475569;
-      font-weight: 700;
+      display: inline-block;
     }
     .interpretation-box {
       background: #f8fafc;
-      border-left: 4px solid ${isFake ? '#ef4444' : '#10b981'};
+      border-left: 3px solid ${isFake ? '#ef4444' : '#10b981'};
       padding: 14px;
       margin-bottom: 20px;
       font-size: 12px;
     }
     .footer-note {
-      margin-top: 32px;
-      padding-top: 16px;
+      margin-top: 28px;
+      padding-top: 14px;
       border-top: 1px solid #e2e8f0;
       display: flex;
       justify-content: space-between;
       font-size: 10px;
-      color: #94a3b8;
+      color: #64748b;
       font-family: monospace;
     }
   </style>
 </head>
 <body>
-
   <div class="report-card">
-    <div class="watermark">CONFIDENTIAL</div>
-
-    <!-- Header Section -->
     <table class="header-table">
       <tr>
         <td>
           <div class="logo-text">DECEPTA</div>
-          <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #64748b; font-weight: 600;">
-            ${isAudio ? 'Acoustic Stream Forensic Audit Document' : 'Visual & Spatial Forensic Audit Document'}
+          <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; font-weight: 600;">
+            ${isAudio ? 'Acoustic Stream Forensic Audit Document' : 'Multimodal Forensic Audit Document'}
           </div>
         </td>
-        <td style="text-align: right; font-family: monospace; font-size: 11px;">
-          <div>REPORT ID: ${analysis.id}</div>
-          <div>STATUS: ${analysis.status.toUpperCase()}</div>
-          <div>MODALITY: ${analysis.fileType.toUpperCase()}</div>
+        <td style="text-align: right; font-family: monospace; font-size: 11px; color: #475569;">
+          <div>REPORT ID: ${escapeHtml(analysis.id)}</div>
+          <div>STATUS: ${escapeHtml(analysis.status.toUpperCase())}</div>
+          <div>MODALITY: ${escapeHtml(analysis.fileType.toUpperCase())}</div>
         </td>
       </tr>
     </table>
 
-    <!-- Metadata Grid -->
     <div class="meta-box">
       <div class="meta-item">
         <span class="meta-label">Target Media File</span>
-        <span class="meta-val">${analysis.fileName}</span>
+        <span class="meta-val">${escapeHtml(analysis.fileName)}</span>
       </div>
       <div class="meta-item">
         <span class="meta-label">Audit Timestamp</span>
-        <span class="meta-val">${formattedDate}</span>
+        <span class="meta-val">${escapeHtml(formattedDate)}</span>
       </div>
       <div class="meta-item">
         <span class="meta-label">Analysis Scope</span>
-        <span class="meta-val">${isAudio ? 'Audio waveform and acoustic behavior' : 'Visual frames, face geometry, temporal behavior, and embedded audio'}</span>
+        <span class="meta-val">${
+          isAudio
+            ? 'Audio waveform and acoustic behavior'
+            : 'Visual frames, face geometry, temporal behavior, and embedded audio'
+        }</span>
       </div>
       <div class="meta-item">
         <span class="meta-label">Processing Summary</span>
-        <span class="meta-val">${analysis.processingTime}s • ${analysis.segments} analyzed ${isAudio ? 'windows' : 'face frames'}</span>
+        <span class="meta-val">${analysis.processingTime}s • ${analysis.segments} analyzed ${
+          isAudio ? 'windows' : 'face frames'
+        }</span>
       </div>
     </div>
 
-    <!-- Classification Verdict Banner -->
     <div class="verdict-banner ${isFake ? 'fake' : 'real'}">
       <div>
-        <div class="verdict-title">${isFake ? '🔴 CLASSIFICATION: DEEPFAKE (FAKE)' : '🟢 CLASSIFICATION: GENUINE (REAL)'}</div>
+        <div class="verdict-title">${
+          isFake ? 'CLASSIFICATION: DEEPFAKE (MANIPULATED)' : 'CLASSIFICATION: GENUINE (AUTHENTIC)'
+        }</div>
         <div class="verdict-desc">
-          ${isFake
-            ? `The analyzed file contains evidence consistent with synthetic or manipulated content. Confidence: ${analysis.confidence}%.`
-            : `The analyzed file contains evidence consistent with authentic ${isAudio ? 'speech acoustics' : 'facial and temporal behavior'}. Confidence: ${analysis.confidence}%.`}
+          ${
+            isFake
+              ? `The analyzed file exhibits signals consistent with synthetic or manipulated content (${analysis.confidence}% confidence).`
+              : `The analyzed file remains consistent with authentic ${
+                  isAudio ? 'speech acoustics' : 'facial and temporal behavior'
+                } (${analysis.confidence}% confidence).`
+          }
         </div>
       </div>
-      <div style="text-align: right;">
-        <div style="font-size: 28px; font-weight: 800;">${analysis.confidence}%</div>
+      <div style="text-align: right; flex-shrink: 0;">
+        <div style="font-size: 26px; font-weight: 700;">${analysis.confidence}%</div>
         <div style="font-size: 10px; text-transform: uppercase; font-weight: 700;">Confidence</div>
       </div>
     </div>
 
-    <!-- File-specific evidence -->
-    <div class="section-header">1. FILE-SPECIFIC DETECTION EVIDENCE</div>
-    <p style="font-size: 11px; color: #475569; margin-bottom: 12px;">
-      Measurements below describe the submitted file and the signals that contributed to its classification. They are not general model benchmark results.
+    <div class="section-header">1. File-Specific Detection Evidence</div>
+    <p style="font-size: 11px; color: #475569; margin-bottom: 10px;">
+      Measurements below describe the submitted file and the signals that contributed to its classification.
     </p>
     <table class="evidence-table">
       <tbody>
-        ${evidenceRows.map(([label, value]) => `<tr><td>${label}</td><td><strong>${value}</strong></td></tr>`).join('')}
+        ${evidenceRows
+          .map(([label, value]) => `<tr><td>${escapeHtml(label)}</td><td><strong>${escapeHtml(value)}</strong></td></tr>`)
+          .join('')}
       </tbody>
     </table>
 
     <div class="interpretation-box">
       <strong>Detection interpretation:</strong>
-      ${isFake
-        ? `The result is classified as DEEPFAKE because one or more file-specific signals exceeded the decision threshold. Review the localized findings below to identify whether the dominant evidence is acoustic, visual, temporal, or multimodal.`
-        : `The result is classified as GENUINE because the analyzed file-specific signals remained consistent with natural ${isAudio ? 'speech' : 'media'} behavior. This is an automated assessment and should be reviewed alongside source and chain-of-custody information.`}
+      ${
+        isFake
+          ? 'The result is classified as DEEPFAKE because one or more file-specific signals exceeded the decision threshold. Review the localized findings below to inspect dominant acoustic, visual, or temporal evidence.'
+          : `The result is classified as GENUINE because analyzed file-specific signals remained consistent with natural ${
+              isAudio ? 'speech' : 'media'
+            } behavior.`
+      }
     </div>
 
-    <!-- Acoustic SHAP Attributions (if audio record) -->
-    ${isAudio && shapItems.length > 0 ? `
-    <div class="section-header">2. ACOUSTIC FEATURE CONTRIBUTIONS</div>
-    <p style="font-size: 11px; color: #475569; margin-bottom: 12px;">
-      The highest file-specific acoustic feature contributions are shown below. Positive values push toward synthetic speech; negative values push toward organic speech.
+    ${
+      shapItems.length > 0
+        ? `
+    <div class="section-header">2. Acoustic Feature Contributions (KernelSHAP)</div>
+    <p style="font-size: 11px; color: #475569; margin-bottom: 10px;">
+      Top acoustic feature attributions. Positive values push toward synthetic speech; negative values push toward organic speech.
     </p>
     <table class="shap-table">
       <thead>
         <tr>
           <th>Acoustic Descriptor</th>
-          <th>Feature Type</th>
+          <th>Feature Domain</th>
           <th>SHAP Attribution</th>
           <th>Evidence Impact</th>
         </tr>
       </thead>
       <tbody>
-        ${shapItems.map((s) => `
+        ${shapItems
+          .map(
+            (s) => `
           <tr>
-            <td><code>${s.feature}</code></td>
-            <td>${s.feature.includes('mfcc') ? 'Cepstral Formant Domain' : s.feature.includes('spectral') ? 'Frequency Spectrum' : 'Temporal Dynamics'}</td>
+            <td><code>${escapeHtml(s.feature)}</code></td>
+            <td>${
+              s.feature.includes('mfcc')
+                ? 'Cepstral Formant Domain'
+                : s.feature.includes('spectral')
+                ? 'Frequency Spectrum'
+                : 'Temporal Dynamics'
+            }</td>
             <td style="font-weight: 700; color: ${s.value >= 0 ? '#b91c1c' : '#047857'};">
               ${s.value >= 0 ? '+' : ''}${s.value.toFixed(4)}
             </td>
             <td>${s.value >= 0 ? 'Pushes toward Synthetic AI Vocoder' : 'Pushes toward Organic Human Vocal Tract'}</td>
           </tr>
-        `).join('')}
+        `,
+          )
+          .join('')}
       </tbody>
-    </table>
-    ` : ''}
+    </table>`
+        : ''
+    }
 
-    <!-- Detailed Forensic Reasons & Anomaly Localization -->
-    <div class="section-header">${isAudio && shapItems.length > 0 ? '3' : '2'}. FORENSIC ANOMALY BREAKDOWN & LOCALIZATION</div>
+    <div class="section-header">${shapItems.length > 0 ? '3' : '2'}. Forensic Anomaly Breakdown &amp; Localization</div>
     <table class="reasons-table">
       <thead>
         <tr>
-          <th style="width: 25%;">Forensic Category</th>
-          <th style="width: 30%;">Anomaly Location / Domain</th>
-          <th style="width: 35%;">Detailed Explanation & Findings</th>
+          <th style="width: 24%;">Forensic Category</th>
+          <th style="width: 28%;">Anomaly Location / Domain</th>
+          <th style="width: 38%;">Detailed Findings</th>
           <th style="width: 10%;">Risk</th>
         </tr>
       </thead>
       <tbody>
-        ${reasons.map((r, i) => `
+        ${reasons
+          .map(
+            (r, i) => `
           <tr>
-            <td><strong>#${i + 1} ${r.category}</strong></td>
-            <td><span class="location-badge">${r.location}</span></td>
-            <td>${r.description}</td>
+            <td><strong>#${i + 1} ${escapeHtml(r.category)}</strong></td>
+            <td><span class="location-badge">${escapeHtml(r.location)}</span></td>
+            <td>${escapeHtml(r.description)}</td>
             <td>
               <span class="risk-badge ${
                 r.severity === 'High' ? 'risk-high' : r.severity === 'Medium' ? 'risk-medium' : 'risk-normal'
-              }">${r.severity}</span>
+              }">${escapeHtml(r.severity)}</span>
             </td>
           </tr>
-        `).join('')}
+        `,
+          )
+          .join('')}
       </tbody>
     </table>
 
-    <!-- Audit Disclosure -->
-    <div style="background: #f0fdf4; border: 1px solid #86efac; padding: 12px; border-radius: 6px; font-size: 11px; color: #166534; margin-top: 20px;">
-      <strong>Report scope:</strong> This document records the result and file-specific evidence available at detection time. It is not a substitute for original-media verification, provenance review, or expert examination.
+    <div style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px; border-radius: 6px; font-size: 11px; color: #334155; margin-top: 20px;">
+      <strong>Report scope:</strong> This document records the result and file-specific evidence available at detection time. It is intended for automated triage alongside provenance and chain-of-custody verification.
     </div>
 
-    <!-- Sign-off Footer -->
     <div class="footer-note">
       <span>Generated by DECEPTA Deepfake Detection Platform</span>
-      <span>Confidential Forensic Audit • Verification Hash: ${analysis.id.slice(0, 8).toUpperCase()}</span>
+      <span>Verification ID: ${escapeHtml(analysis.id.slice(0, 12).toUpperCase())}</span>
     </div>
   </div>
-
 </body>
-</html>
-  `
+</html>`
 }
 
-/**
- * What: This function defines the named behavior or data shape.
- * How: It processes the values supplied by callers according to its implementation.
- * Input: Declared parameters, props, imported values, or type members.
- * Output: The declared return value, rendered elements, exported value, or type contract.
- */
 export const downloadForensicReport = (analysis: DetectionRecord) => {
-  /**
-   * What: This declaration defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
   const htmlContent = generateReportHTML(analysis)
-  
-  // Create a blob URL and download as printable HTML report
-  /**
-   * What: This declaration defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
   const blob = new Blob([htmlContent], { type: 'text/html' })
-  /**
-   * What: This declaration defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
   const url = URL.createObjectURL(blob)
-  
-  /**
-   * What: This declaration defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
+
   const printWindow = window.open(url, '_blank')
   if (printWindow) {
     printWindow.onload = () => {
       printWindow.focus()
       setTimeout(() => {
         printWindow.print()
-      }, 300)
+      }, 250)
     }
   }
 
-  // Also trigger a direct download of the report HTML document
-  /**
-   * What: This declaration defines the named behavior or data shape.
-   * How: It processes the values supplied by callers according to its implementation.
-   * Input: Declared parameters, props, imported values, or type members.
-   * Output: The declared return value, rendered elements, exported value, or type contract.
-   */
   const link = document.createElement('a')
   link.href = url
-  link.download = `Decepta_Forensic_Report_${analysis.fileName.replace(/\.[^/.]+$/, '')}_${analysis.id.slice(0, 6)}.html`
+  link.download = `Decepta_Forensic_Report_${analysis.fileName.replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/\.[^/.]+$/, '')}_${analysis.id.slice(0, 8)}.html`
   document.body.appendChild(link)
   link.click()
   document.body.removeChild(link)
+
+  window.setTimeout(() => {
+    URL.revokeObjectURL(url)
+  }, 15000)
 }

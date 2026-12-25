@@ -1,3 +1,18 @@
 {
-    "git.ignoreLimitWarning": true
+    "git.ignoreLimitWarning": true,
+    "python.analysis.extraPaths": [
+        "${workspaceFolder}/backend",
+        "${workspaceFolder}/backend/model",
+        "${workspaceFolder}/audio/audio-deepfake-detect"
+    ],
+    "python.autoComplete.extraPaths": [
+        "${workspaceFolder}/backend",
+        "${workspaceFolder}/backend/model",
+        "${workspaceFolder}/audio/audio-deepfake-detect"
+    ],
+    "basedpyright.analysis.extraPaths": [
+        "${workspaceFolder}/backend",
+        "${workspaceFolder}/backend/model",
+        "${workspaceFolder}/audio/audio-deepfake-detect"
+    ]
 }

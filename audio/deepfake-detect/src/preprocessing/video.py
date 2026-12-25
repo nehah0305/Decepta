@@ -18,8 +18,10 @@ from typing import List, Optional, Tuple
 import cv2
 import numpy as np
 
-_FACE_CASCADE = cv2.CascadeClassifier(
-    cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
+_FACE_CASCADE = (
+    cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+    if hasattr(cv2, "CascadeClassifier") and hasattr(cv2, "data")
+    else None
 )
 
 
@@ -48,6 +50,8 @@ def sample_frames(video_path: str, frame_rate: float) -> List[np.ndarray]:
 
 def detect_face_bbox(frame_rgb: np.ndarray) -> Optional[Tuple[int, int, int, int]]:
     """Returns (x, y, w, h) of the largest detected face, or None."""
+    if _FACE_CASCADE is None or _FACE_CASCADE.empty():
+        return None
     gray = cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2GRAY)
     faces = _FACE_CASCADE.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=5)
     if len(faces) == 0:

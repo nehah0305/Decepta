@@ -113,7 +113,7 @@ export const INITIAL_DETECTIONS: DetectionRecord[] = [
     fileType: 'video',
     createdAt: '2026-08-26T13:26:00.000Z',
     status: 'Completed',
-    confidence: 3.2,
+    confidence: 96.8,
     processingTime: 1.05,
     modelVersion: 'ResNet-50 Stage B (95.03% ROC-AUC)',
     verdict: 'GENUINE',
